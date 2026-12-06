@@ -68,11 +68,21 @@ function kit(R,P){
 // กล่องปฐมพยาบาล 9x7
 const BOTTLE=['.66.','.66.','cccc','c66c','cbbc','cbbc','cccc'];
 const KIT=['..00000..','.0R666R0.','000000000','0rrr6rrr0','0rr666rr0','0RRR6RRR0','000000000'];
+// ฝน: เม็ดฝนเป็นเส้นเอียงลงซ้าย (ลมพัดจากขวา) ตกตามแนวเอียงเดียวกัน · n เม็ด ยาว len ตกเร็ว v พิกเซลต่อเฟรม ถึงแค่ y1
+const hash=(a,b)=>(Math.imul(a+1,2654435761)^Math.imul(b+7,2246822519))>>>0;
+function rain(P,t,n,len,v,c,seed,y1){const span=y1+len;for(let i=0;i<n;i++){const h=hash(i,seed),x0=h%AW,y=(((h>>>8)%span)+t*v)%span-len;for(let k=0;k<len;k++){const yy=y+k;if(yy>=0&&yy<y1)P(((x0-(yy>>1))%AW+AW)%AW,yy,c)}}}
+// วงน้ำกระเพื่อม 3 เฟรม: จุด → ขีด → วงแตกออก แล้วย้ายไปจุดใหม่
+function ripples(R,P,t,n,x0,y0,w,h,c,seed){for(let j=0;j<n;j++){const ph=(t+j)%3,g=hash(((t+j)/3|0)*31+j,seed),a=x0+g%w,y=y0+(g>>>9)%h;if(ph===0)P(a,y,c);else if(ph===1)R(a-1,y,3,1,c);else{P(a-2,y,c);P(a+2,y,c)}}}
+// น้ำกระเซ็นบนพื้น 2 เฟรม: จุด → หยดเด้งออกสองข้าง
+function splashes(P,t,n,x0,w,y,c,seed){for(let j=0;j<n;j++){const ph=(t+j)%2,a=x0+hash(((t+j)/2|0)*17+j,seed)%w;if(ph===0)P(a,y,c);else{P(a-1,y-1,c);P(a+1,y-1,c);P(a-2,y,c);P(a+2,y,c)}}}
 const ART_SCENES={
 flood(x,t){const {R,P,spr,bands,dots}=artKit(x);
- bands([[0,'#3a4466'],[8,'#5a6988'],[18,'#8b9bb4'],[27,'#c0cbdc']]);
- // ฝน
- for(let i=0;i<26;i++){const a=(i*37+t*2)%96,b=(i*23+t*3)%30;P(a,b,'#c0cbdc');P(a-1,b+1,'#8b9bb4')}
+ // ท้องฟ้าพายุ: มืดด้านบน สว่างขึ้นที่ขอบฟ้า + เมฆฝนก้อนใหญ่ (ขอบบนสว่าง ท้องเมฆมืด) ลอยช้าๆ
+ bands([[0,'#262b44'],[8,'#3a4466'],[17,'#5a6988'],[25,'#8b9bb4']]);
+ const puff=(cx,cy,r,c)=>{for(let dy=-r;dy<=r;dy++){const w=Math.floor(Math.sqrt(r*r-dy*dy+r*.8));R(cx-w,cy+dy,2*w+1,1,c)}};
+ const CLOUD=[[-8,3,4],[-2,0,6],[6,1,5],[12,4,3]],dx=t>>3;
+ [[6,3],[38,1],[70,4]].forEach(([x0,y0])=>[0,-AW-24].forEach(o=>{const cx=(x0+dx)%(AW+24)+o;
+  CLOUD.forEach(([a,b,r])=>puff(cx+a,y0+b-1,r,'#5a6988'));CLOUD.forEach(([a,b,r])=>puff(cx+a,y0+b+1,r,'#262b44'));CLOUD.forEach(([a,b,r])=>puff(cx+a,y0+b,r,'#3a4466'))}));
  // บ้านจมน้ำไกลๆ
  [[4,22,14],[60,20,16],[80,24,12]].forEach(([a,b,w])=>{R(a,b+5,w,8,'#c0cbdc');R(a+w-2,b+5,2,8,'#8b9bb4');R(a+2,b+7,3,3,'#3a4466');for(let i=0;i<=w/2+1;i++)R(a-1+i,b+5-i*0.6|0,w+2-2*i,1,i%2?'#be4a2f':'#a22633')});
  // เสาไฟ + สายไฟ (ไฟฟ้ารั่วในน้ำ)
@@ -84,6 +94,8 @@ flood(x,t){const {R,P,spr,bands,dots}=artKit(x);
  for(let r=0;r<4;r++){const y=33+r*4;for(let a=((r*7+t)%12)-12;a<96;a+=12){R(a,y,5,1,'#2ce8f5');R(a+5,y+1,3,1,'#ffffff')}}
  // เรือกู้ภัย
  const bx=70;R(bx,34,18,3,'#f77622');R(bx+1,37,16,1,'#be4a2f');R(bx+2,33,14,1,'#feae34');R(bx+5,28,2,5,'#ffffff');R(bx+4,27,4,2,'#e43b44');R(bx+10,29,3,4,'#262b44');R(bx+10,28,3,1,'#e8b796');
+ // ฝนชั้นไกล (สั้น จาง) + วงน้ำกระเพื่อมบนผิวน้ำ
+ rain(P,t,70,3,5,'rgba(192,203,220,.7)',11,46);ripples(R,P,t,9,0,31,96,15,'rgba(255,255,255,.65)',5);
  // คันดิน + กระสอบทราย
  R(0,48,96,16,'#733e39');R(0,48,96,2,'#3e8948');R(0,47,96,1,'#63c74d');dots(40,7,0,51,96,13,'#b86f50');dots(25,3,0,52,96,12,'#3e2731');
  for(let i=0;i<3;i++)for(let j=0;j<3-i;j++){const a=2+j*8+i*4,b=42-i*5;R(a,b,8,5,'#ead4aa');R(a,b+4,8,1,'#c28569');R(a,b,1,5,'#c28569');P(a+4,b+2,'#c28569')}
@@ -93,7 +105,9 @@ flood(x,t){const {R,P,spr,bands,dots}=artKit(x);
  spr(32,42,PAT_LIE,1,'#181425');
  spr(30,39,NURSE_C.slice(12,18).map(r=>' '.repeat(12)+r.slice(12)),0,'#181425');
  // เงา
- R(30,49,34,1,'#3e2731')},
+ R(30,49,34,1,'#3e2731');
+ // ฝนชั้นใกล้ (ยาว ชัด ตกเร็ว) ทับทั้งฉาก + น้ำกระเซ็นบนคันดิน
+ rain(P,t,26,6,9,'rgba(255,255,255,.8)',3,AH);splashes(P,t,6,0,96,47,'rgba(255,255,255,.7)',9)},
 earthquake(x,t){const {R,P,spr,bands,dots}=artKit(x);
  bands([[0,'#b86f50'],[10,'#d77643'],[22,'#e4a672'],[34,'#ead4aa']]);
  dots(40,11,0,0,96,40,'#ead4aa');
