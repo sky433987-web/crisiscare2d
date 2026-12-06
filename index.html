@@ -10,15 +10,23 @@
 html,body{background:var(--bg);color:#e2e8f0;font-family:'Chakra Petch','Sarabun','Leelawadee UI','Thonburi','Noto Sans Thai',Tahoma,system-ui,sans-serif;min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior-y:none}
 button{font-family:inherit;-webkit-appearance:none;appearance:none}
 svg,img,canvas{image-rendering:pixelated;shape-rendering:crispEdges}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px);z-index:60}
+body{background:radial-gradient(120% 420px at 50% 0,#1c2c4d 0,rgba(15,23,42,0) 100%) no-repeat,var(--bg)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px);z-index:60}
 .pf{font-family:'Press Start 2P','Chakra Petch','Leelawadee UI','Thonburi',Tahoma,monospace}
-/* ขอบพิกเซลแบบขั้นบันได 2 ชั้น + เงาแบบเรโทร */
-.px{--b:var(--line);margin:4px;box-shadow:0 -4px 0 0 var(--b),0 4px 0 0 var(--b),-4px 0 0 0 var(--b),4px 0 0 0 var(--b),0 12px 0 0 var(--ink),4px 8px 0 0 var(--ink),-4px 8px 0 0 var(--ink)}
-.pbtn{--b:var(--ink);cursor:pointer;font-weight:700;transition:transform .08s;position:relative}
-.pbtn:hover{filter:brightness(1.15)}
+/* การ์ด: ขอบพิกเซลมุมขั้นบันได แบนราบ · ปุ่ม: ขอบ + เงาตกแบบเรโทร + แสงขอบบน/ล่าง ให้ดูกดได้ */
+.px{--b:var(--line);margin:4px;box-shadow:0 -4px 0 0 var(--b),0 4px 0 0 var(--b),-4px 0 0 0 var(--b),4px 0 0 0 var(--b)}
+.pbtn{--b:var(--ink);cursor:pointer;font-weight:700;transition:transform .08s;position:relative;box-shadow:0 -4px 0 0 var(--b),0 4px 0 0 var(--b),-4px 0 0 0 var(--b),4px 0 0 0 var(--b),0 8px 0 0 var(--ink),4px 4px 0 0 var(--ink),-4px 4px 0 0 var(--ink),inset 0 -4px 0 0 rgba(0,0,0,.22),inset 0 4px 0 0 rgba(255,255,255,.14)}
+.pbtn:hover{filter:brightness(1.12)}
 @media (hover:none){.pbtn:hover{filter:none}}
 @media (prefers-reduced-motion:reduce){.ecg,.bob,.blinkp,.glow,.wig,.shake{animation:none}}
-.pbtn:active{transform:translateY(4px);box-shadow:0 -4px 0 0 var(--b),0 4px 0 0 var(--b),-4px 0 0 0 var(--b),4px 0 0 0 var(--b)}
+.pbtn:active{transform:translateY(4px);box-shadow:0 -4px 0 0 var(--b),0 4px 0 0 var(--b),-4px 0 0 0 var(--b),4px 0 0 0 var(--b),inset 0 4px 0 0 rgba(0,0,0,.22)}
+.hs{font-weight:700;font-size:13px;color:#94a3b8;margin:0 4px 10px}
+/* ช่องพูดของพยาบาล (ผู้ช่วยในเกม) */
+.bub{position:relative;background:#f8fafc;color:#0f172a;margin:4px 4px 4px 14px;padding:10px 12px;box-shadow:0 -3px 0 0 #f8fafc,0 3px 0 0 #f8fafc,-3px 0 0 0 #f8fafc,3px 0 0 0 #f8fafc}
+.bub::before{content:"";position:absolute;left:-13px;bottom:6px;width:10px;height:6px;background:#f8fafc;box-shadow:-4px 4px 0 0 #f8fafc}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:#0b1220}
+.seg button{min-height:44px;font-weight:700;font-size:14px;color:#cbd5e1;line-height:1.1}
+.seg button[aria-pressed=true]{color:#020617;box-shadow:inset 0 -4px 0 0 rgba(0,0,0,.22),inset 0 3px 0 0 rgba(255,255,255,.25)}
 .ecg{stroke-dasharray:320;animation:ecg 2.4s steps(16) infinite}
 @keyframes ecg{from{stroke-dashoffset:320}to{stroke-dashoffset:-320}}
 .bob{animation:bob 1s steps(2) infinite}@keyframes bob{50%{transform:translateY(-4px)}}
@@ -27,21 +35,36 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rep
 .it{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
 .it.glow{outline:3px solid #F59E0B;outline-offset:4px;animation:gl .6s steps(2) infinite}@keyframes gl{50%{outline-color:transparent}}
 .it.sel{outline:3px solid #10B981;outline-offset:4px}
+.it.px{box-shadow:0 -4px 0 0 var(--b),0 4px 0 0 var(--b),-4px 0 0 0 var(--b),4px 0 0 0 var(--b),0 8px 0 0 var(--ink),4px 4px 0 0 var(--ink),-4px 4px 0 0 var(--ink),inset 0 -4px 0 0 rgba(0,0,0,.2),inset 0 4px 0 0 rgba(255,255,255,.1)}
+@media (max-height:720px){.it svg{width:42px;height:42px}}
 .it.used{opacity:.25;filter:grayscale(1);pointer-events:none}
 .wig{animation:wig .2s steps(2) 3}@keyframes wig{50%{transform:rotate(-8deg)}}
 .shake{animation:shk .35s steps(4)}@keyframes shk{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
 </style></head>
 <body><div id="app" class="max-w-md mx-auto p-4 pb-10"></div>
 <script>
-const VERSION='2.1.0';
+const VERSION='2.2.0';
 // ---- จุดเชื่อมโมดูล (ดู docs/CONTRACT.md) ----
 const CC={h:{},on(e,f){(this.h[e]=this.h[e]||[]).push(f)},emit(e,d){(this.h[e]||[]).forEach(f=>{try{f(d||{})}catch(_){console.warn('CC '+e,_)}})}};
 const MINIGAMES={},STORIES=[];
 const $=id=>document.getElementById(id);
 const PAL={w:'#f8fafc',r:'#E11D48',R:'#9f1239',g:'#94a3b8',d:'#475569',k:'#1e293b',y:'#fde047',o:'#fb923c',b:'#38bdf8',c:'#0369a1',t:'#14b8a6'};
-function sprite(rows,s=6,pal=PAL){const h=rows.length,w=rows[0].length;let r='';
- rows.forEach((row,y)=>[...row].forEach((ch,x)=>{if(pal[ch])r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[ch]}"/>`}));
- return `<svg viewBox="0 0 ${w} ${h}" width="${w*s}" height="${h*s}" shape-rendering="crispEdges">${r}</svg>`}
+// พาเลตหลักของงานพิกเซล (อิง Endesga 32 + เขียวทีลของพยาบาล) ใช้กับไอคอนใหม่และฉากใน js/art.js
+const EP={'0':'#181425','1':'#262b44','2':'#3a4466','3':'#5a6988','4':'#8b9bb4','5':'#c0cbdc','6':'#ffffff',
+r:'#e43b44',R:'#a22633',p:'#f6757a',x:'#ff0044',o:'#f77622',y:'#feae34',Y:'#fee761',
+g:'#63c74d',G:'#3e8948',h:'#265c42',H:'#193c3e',b:'#0099db',B:'#124e89',c:'#2ce8f5',
+n:'#b86f50',N:'#733e39',m:'#3e2731',e:'#e4a672',d:'#be4a2f',D:'#d77643',s:'#e8b796',S:'#c28569',w:'#ead4aa',
+v:'#68386c',V:'#b55088',t:'#2fb5a3',T:'#1d7f78',u:'#8ee6d4'},OL='#181425';
+// sprite(แถว, ขนาดพิกเซล, พาเลต, สีขอบ) · ใส่สีขอบ = มีเส้นขอบมืดรอบรูป 1 พิกเซล ช่วยให้เด่นบนพื้นทุกสี · วาดเป็นแถบต่อกัน ลดจำนวน rect
+function sprite(rows,s=6,pal=PAL,ol){const h=rows.length,w=Math.max(...rows.map(r=>r.length)),o=ol?1:0,f=(x,y)=>y>=0&&y<h&&x>=0&&x<w&&!!pal[rows[y][x]];let r='';
+ const run=(y,get)=>{let x=0;while(x<w+2*o){const c=get(x);if(!c){x++;continue}let e=x+1;while(e<w+2*o&&get(e)===c)e++;r+=`<rect x="${x}" y="${y}" width="${e-x}" height="1" fill="${c}"/>`;x=e}};
+ if(ol)for(let y=0;y<h+2;y++)run(y,x=>{const X=x-1,Y=y-1;return !f(X,Y)&&(f(X-1,Y)||f(X+1,Y)||f(X,Y-1)||f(X,Y+1))?ol:0});
+ rows.forEach((row,y)=>run(y+o,x=>pal[row[x-o]]||0));
+ return `<svg viewBox="0 0 ${w+2*o} ${h+2*o}" width="${(w+2*o)*s}" height="${(h+2*o)*s}" shape-rendering="crispEdges">${r}</svg>`}
+// ไอคอน 14x14 (ใส่ขอบแล้ว = 16x16) และหัวพยาบาลผู้ช่วย
+const ICON={'logo': ['....pppppr....', '....prrrrR....', '....prrrrR....', '....prrrrR....', 'pppprrrrrrpppr', 'prrrrrrrrrrrrR', 'p666rr6rrrrrrR', 'prr6r6r6r6666R', 'prrr6rrr6rrrrR', 'RRRRrrrrrRRRRR', '....prrrrR....', '....prrrrR....', '....prrrrR....', '....RRRRRR....'], 'quake': ['............3.', '..55550555....', '..544404443..3', '..5YY440YY43..', '.35yy440yy43..', '..5444044443..', '5.5YY404YY43..', '5.5yy440yy43..', '..5444404443.5', '..5YY404YY43.5', '..5yy404yy43..', '..5444404443..', 'DDDDDDD0NDDDDD', 'nnnnnnN0nnnnnn'], 'flood': ['......RR......', '.....RrrR.....', '....RrprrR....', '...RrpprrrR...', '..RrpprrrrrR..', '.RRRRRRRRRRRR.', '..wwwwwwwwwe..', '..wBBwwwnnwe..', '..wBcwwwnnwe..', 'c6cb6cbbc6cb6c', 'bbbbbbbbbbbbbb', 'bBbbbbBbbbbbBb', 'bbbBbbbbbBbbbb', 'BBBBBBBBBBBBBB'], 'fire': ['......r.......', '.....rr....r..', '.....rro...r..', '....rroo..rr..', '...rrooo.rro..', '...rroooorroo.', '..rrooyyoooor.', '..rooyyyyooor.', '.rrooyYYyyoorr', '.rooyYYYYyoorr', '.rooyYY66Yyoor', '.rooyYY66YyoR.', '..RooyYYYyooR.', '...RRoooooRR..'], 'cpr': ['...rrr..rrr...', '..rpprrrrrrr..', '.rpprrrrrrrrr.', '.rprrrrrrrrrr.', '.rrrr6rrrrrrR.', '666666r6r66666', '.rrrrrr6rrrrR.', '..rrrrr6rrrR..', '...rrrrrrrR...', '....rrrrrR....', '.....rrrR.....', '......rR......'], 'sos': ['.Y....YY....Y.', '..Y........Y..', '......RR......', '.....RprR.....', '....RpprrR....', '...RpprrrrR...', 'YY.Rp6rrrrR.YY', '...Rp6rrrrR...', '...RrrrrrrR...', '..2222222222..', '..3444444443..', '..3555555553..', '..2222222222..']};
+const NHEAD=['...666r6666..','...66rrr666..','...555r5555..','..NNNNNNNNNN.','..NnnNsssssss','..NnNNss0ss0s','..NNNNspssssp','..NNNNSsssrsS','...NN.SSSSSS.','....tt6s6tt..'];
+const ico=(k,s=4)=>sprite(ICON[k],s,EP,OL),nurseHead=(s=4)=>sprite(NHEAD,s,EP,OL);
 const ART={
 logo:['..wwwww..','..wrrrw..','wwwrrrwww','wrrrrrrrw','wrrrrrrrw','wrrrrrrrw','wwwrrrwww','..wrrrw..','..wwwww..'],
 quake:['....gg....','..gggggg..','..gyggyg..','..gggkgg..','..gyggkg..','..ggggkg..','ggdgkggdgg','dddddddddd'],
@@ -52,9 +75,14 @@ const SC=['earthquake','flood','wildfire'];
 const GW=48,GH=32;
 const NP={k:'#0b1220',w:'#f8fafc',r:'#E11D48',h:'#7c3f1d',s:'#fcd9b6',S:'#e8b48a',p:'#fb7185',t:'#0D9488',T:'#0f766e'};
 const NURSE=['...kkkkkkkk...','...kwwrrwwk...','...kwrrrrwk...','...kwwrrwwk...','..khhhhhhhhk..','.khhsssssshhk.','.khsskssksshk.','.khspsssspshk.','..ksssrrsssk..','...kSSSSSSk...','..kttwwwwttk..','.kttttwwttttk.','.kttttttttttk.','.kttttttttttk.','.kTTTTTTTTTTk.','..kTTTTTTTTk..','..ktttkktttk..','..ktttkktttk..','..kssskksssk..','..kwwwkkwwwk..','..kkkkkkkkkk..'];
-function PixelArtScene({sceneType}){return `<div class="w-full flex justify-center"><canvas data-scene="${sceneType}" width="48" height="32" class="block"></canvas></div>`}
-function fitScenes(){document.querySelectorAll('canvas[data-scene],canvas[data-fit]').forEach(cv=>{const k=Math.max(1,Math.floor(cv.parentElement.clientWidth/GW));cv.style.width=GW*k+'px';cv.style.height=GH*k+'px'})}
-function paintScenes(){document.querySelectorAll('canvas[data-scene]').forEach(cv=>{const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,GW,GH);const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)},P=(x,y,col)=>R(x,y,1,1,col);const spr=(x,y,rows)=>rows.forEach((row,j)=>[...row].forEach((ch,i)=>{if(NP[ch])P(x+i,y+j,NP[ch])}));SCENES[cv.dataset.scene](R,P,spr)});fitScenes()}
+function PixelArtScene({sceneType}){const f=SCENES[sceneType]||{};return `<div class="w-full flex justify-center"><canvas data-scene="${sceneType}" width="${f.w||GW}" height="${f.h||GH}" class="block"></canvas></div>`}
+// ขยายฉากเป็นจำนวนเท่าเต็ม (พิกเซลคม) ตามความกว้าง และไม่สูงเกิน ~1/3 จอ (โน้ตบุ๊กจอเตี้ยยังเห็นถาดของครบ)
+function fitScenes(){document.querySelectorAll('canvas[data-scene],canvas[data-fit]').forEach(cv=>{const w=cv.width,h=cv.height,r=cv.dataset.fit!=null?(innerHeight<720?.27:.34):.36,k=Math.max(1,Math.min(Math.max(1,Math.floor(innerHeight*r/h)),Math.floor(cv.parentElement.clientWidth/w)));cv.style.width=w*k+'px';cv.style.height=h*k+'px'})}
+// ฉากแบบใหม่ (มี .w) ขยับเบาๆ: ฝนตก ไฟลุก ประกายไฟ · ปิดเมื่อผู้ใช้ตั้งค่าลดการเคลื่อนไหว
+function paintScenes(){clearInterval(S.sct);const cs=[...document.querySelectorAll('canvas[data-scene]')];
+ const draw=on=>cs.forEach(cv=>{const f=SCENES[cv.dataset.scene];if(!f||(on&&!cv.offsetParent))return;const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,cv.width,cv.height);if(f.w){f(c,S.ft||0);return}
+  const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)},P=(x,y,col)=>R(x,y,1,1,col),spr=(x,y,rows)=>rows.forEach((row,j)=>[...row].forEach((ch,i)=>{if(NP[ch])P(x+i,y+j,NP[ch])}));f(R,P,spr)});
+ draw();fitScenes();if(cs.some(cv=>(SCENES[cv.dataset.scene]||{}).w)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))S.sct=setInterval(()=>{if(!cs[0].isConnected||document.hidden){if(!cs[0].isConnected)clearInterval(S.sct);return}S.ft=(S.ft||0)+1;draw(1)},200)}
 function head(R,x,y,hair){R(x+1,y,4,1,'#0b1220');R(x+1,y+5,4,1,'#0b1220');R(x,y+1,1,4,'#0b1220');R(x+5,y+1,1,4,'#0b1220');R(x+1,y+1,4,4,'#fcd9b6');R(x+1,y+1,4,1,hair);R(x+2,y+3,1,1,'#0b1220');R(x+4,y+3,1,1,'#0b1220')}
 function kneel(R,spr,ox){spr(ox,6,NURSE.slice(0,15));R(ox+3,21,10,3,'#0D9488');R(ox+3,23,10,1,'#0f766e');R(ox+10,24,3,1,'#0D9488');R(ox+10,25,5,2,'#f8fafc');R(ox+1,24,4,2,'#0D9488');R(ox-1,25,3,2,'#f8fafc')}
 function tree(R,x,g){R(x+2,g-3,2,3,'#451a03');R(x,g-6,6,3,'#14532d');R(x+1,g-9,4,3,'#166534');R(x+2,g-11,2,2,'#14532d')}
@@ -105,8 +133,16 @@ const BTN=(c,t,fn,col)=>`<button class='px pbtn w-full py-3 mb-4 ${col||'text-sl
 function bestLine(){const o=getBest()[S.diff];return o?`🏆 สถิติสูงสุด (${DIFF[S.diff][0]}): ${o.score} คะแนน · รอด ${o.pct}%`:'🏆 ยังไม่มีสถิติ ลองเล่นเลย!'}
 function menuBind(){document.querySelectorAll('[data-help]').forEach(b=>b.onclick=showHelp);document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>qzPick(+b.dataset.q))}
 // TODO-VERIFY: สถานะ 1669 / 191 (research B7) ให้ข้อความตรงกับหน้า SOS
-function showHelp(){showOv(`<h2 class='pf text-xs mb-3' style='color:var(--amb)'>วิธีเล่น</h2><div class='text-sm space-y-2 mb-4'><p>🎯 <b>เป้าหมาย:</b> เลือกวิธีปฐมพยาบาลที่ถูกต้องก่อนหมดเวลา</p><p>⏱ <b>นาฬิกา:</b> เวลาต่อเคส หมดเวลาถือว่าตอบผิด</p><p>❤ <b>สัญญาณชีพ:</b> ลดลงเมื่อตอบผิด ฟื้นเล็กน้อยเมื่อตอบถูก</p><p>⚠ <b>ความเสี่ยงภาวะแทรกซ้อน:</b> เพิ่มขึ้นเมื่อตอบผิด</p><p>⭐ <b>คะแนน:</b> ถูกตั้งแต่ครั้งแรก 100 + เวลาที่เหลือ x 5 ถูกหลังลองใหม่ 50</p><p>🩺 <b>อัตรารอดชีวิต:</b> ถูกครั้งแรกนับเต็ม ถูกหลังลองใหม่นับครึ่ง</p><p>📞 เหตุฉุกเฉินจริงโทร <b>1669</b> เกมนี้ใช้ฝึกความรู้เบื้องต้นเท่านั้น</p></div>`+BTN('var(--amb)','เข้าใจแล้ว','closeOv()'),'#F59E0B')}
-function gate(l){S.pendL=l;if(S.skipPre||getTest().pre!=null){startGame(l);return}showOv(`<h2 class='pf text-xs mb-3 leading-relaxed' style='color:var(--amb)'>แบบทดสอบก่อนเล่น</h2><p class='text-sm mb-4'>ตอบ 5 ข้อสั้นๆ (ไม่มีเฉลย) เพื่อเทียบว่าหลังเล่นความรู้เพิ่มขึ้นแค่ไหน ใช้เวลาไม่ถึง 1 นาที</p>`+BTN('var(--grn)','ทำแบบทดสอบก่อนเล่น','closeOv();startPre(S.pendL)')+BTN('#475569','ข้ามไปเล่นเลย','closeOv();S.skipPre=1;startGame(S.pendL)','text-white'),'#F59E0B')}
+function showHelp(){const row=(ic,t,d)=>`<div class='flex gap-3 items-center mb-3'><div class='flex-none flex items-center justify-center' style='width:44px;height:44px;background:#0b1220;outline:2px solid #475569'>${ic}</div><div class='min-w-0'><div class='font-bold text-sm leading-tight'>${t}</div><div class='text-[13px] text-slate-300 leading-snug'>${d}</div></div></div>`,ic=s=>`<span class='text-xl leading-none'>${s}</span>`;
+ showOv(`<h2 class='font-bold text-base mb-1' style='color:var(--amb)'>วิธีเล่น</h2><p class='text-[13px] text-slate-400 mb-4'>เล่นไปเรียนไป เคสแรกมีมือช่วยทำให้ดู</p>`
+ +row(ic('🌊'),'เลือกภัยพิบัติ','แต่ละด่านเป็นเรื่องจากเหตุการณ์จริง ช่วยตัวละครคนเดิมจนหายดี')
+ +row(itSvg('gauze',3),'ลากของไปรักษา','ลากของจากกระเป๋าไปวางบนตัวผู้ป่วยให้ถูกลำดับ บางชิ้นคือความเชื่อผิดๆ')
+ +row(ic('🅰️'),'เลือกวิธีที่ถูก','บางเคสให้เลือกคำตอบก่อนหมดเวลา')
+ +row(ic('🫀'),'ปั๊มหัวใจ CPR','แตะกลางหน้าอกตามจังหวะ 100-120 ครั้งต่อนาที')
+ +row(ic('⭐'),'ดาวและคะแนน','ไม่พลาดเลยได้ 3 ดาว ทำผิดแล้วสัญญาณชีพลด ความเสี่ยงเพิ่ม')
+ +row(ic('🆘'),'ถ้าเกิดเหตุจริง','กดปุ่ม SOS หน้าแรก โทร 1669 และดูขั้นตอนช่วยระหว่างรอ')
+ +`<p class='text-[12px] text-slate-400 mb-4'>เกมนี้ฝึกความรู้เบื้องต้น ไม่แทนการเรียนปฐมพยาบาลกับผู้เชี่ยวชาญ</p>`+BTN('var(--amb)','เข้าใจแล้ว','closeOv()'),'#F59E0B')}
+function gate(l){S.pendL=l;if(S.skipPre||getTest().pre!=null){startGame(l);return}showOv(`<h2 class='font-bold text-base mb-3 leading-relaxed' style='color:var(--amb)'>แบบทดสอบก่อนเล่น</h2><p class='text-sm mb-4'>ตอบ 5 ข้อสั้นๆ (ไม่มีเฉลย) เพื่อเทียบว่าหลังเล่นความรู้เพิ่มขึ้นแค่ไหน ใช้เวลาไม่ถึง 1 นาที</p>`+BTN('var(--grn)','ทำแบบทดสอบก่อนเล่น','closeOv();startPre(S.pendL)')+BTN('#475569','ข้ามไปเล่นเลย','closeOv();S.skipPre=1;startGame(S.pendL)','text-white'),'#F59E0B')}
 const QZ=[{q:'เลือดออกมากจากแผลที่แขน (ไม่มีวัตถุปัก) ควรทำอย่างไร?',o:[['ใช้ผ้าสะอาดกดแผลโดยตรง',1],['รอให้เลือดหยุดเอง',0],['เทแอลกอฮอล์ล้างแผลก่อน',0]]},{q:'พบคนหมดสติและไม่หายใจ ควรทำอะไรทันที?',o:[['โทรขอความช่วยเหลือและกดหน้าอก',1],['ตบหน้าแรงๆ ให้ฟื้นก่อน',0],['พยุงนั่งแล้วรอดูอาการ',0]]},{q:'แผลไฟลวกพุพองที่แขน ควรทำอย่างไร?',o:[['ราดน้ำสะอาดไหลผ่านนานๆ',1],['ทายาสีฟันหรือเนยให้ทั่ว',0],['เจาะถุงน้ำพองให้แห้ง',0]]},{q:'สงสัยกระดูกขาหักผิดรูป ควรทำอย่างไร?',o:[['ดามให้นิ่งแล้วรอทีมกู้ภัย',1],['ดึงจัดกระดูกให้เข้าที่',0],['พยุงให้ลองเดิน',0]]},{q:'เสื้อผ้าติดไฟและผู้ป่วยกำลังวิ่ง ควรทำอย่างไร?',o:[['สั่งให้หยุด นอนลง และกลิ้งตัว',1],['ให้วิ่งหนีเพื่อให้ลมดับไฟ',0],['ใช้มือเปล่าตบเปลวไฟ',0]]}];
 let Q={};
 const seg5=(v,c,n=5)=>{let h='';for(let i=0;i<n;i++)h+=`<i style='flex:1;height:22px;background:${i<v?c:'#0b1220'}'></i>`;return `<div class='flex gap-[3px]' style='outline:3px solid #475569;padding:3px'>${h}</div>`};
@@ -118,25 +154,28 @@ function qzPick(i){if(!Q.opts||Q.done)return;const qs=QS(),o=Q.opts[i];if(!o)ret
  em('quiz',{kind:Q.kind,story:Q.story,qid:Q.i,pick:qs[Q.i].o.indexOf(o),ok:!!o[1]});
  Q.i++;if(Q.i>=qs.length){finishQuiz();return}Q.opts=shuf(qs[Q.i].o);render()}
 function finishQuiz(){const t=getTest(),n=QS().length;t[Q.kind]=Q.sc;t.n=n;setTest(t);em('quiz_done',{kind:Q.kind,story:Q.story,score:Q.sc,n});if(Q.kind==='pre'){startGame(Q.l);return}S.postDone=1;Q.done=1;render()}
-function qzView(){const qs=QS(),n=qs.length;if(Q.done){const t=getTest(),d=t.post-t.pre;return `<section class='px p-4 mt-4 mb-6 text-center' style='background:var(--card)'><p class='font-bold text-sm mb-4' style='color:var(--grn)'>ผลแบบทดสอบ</p><div class='text-sm mb-1 text-left'>ก่อนเล่น: <b>${t.pre}/${n}</b></div>${seg5(t.pre,'#F59E0B',n)}<div class='text-sm mt-4 mb-1 text-left'>หลังเล่น: <b>${t.post}/${n}</b></div>${seg5(t.post,'#10B981',n)}<p class='mt-4 font-bold'>${d>0?'ความรู้เพิ่มขึ้น '+d+' ข้อ 🎉':d==0?'คะแนนเท่าเดิม ลองฝึกเคสที่พลาดแล้วเล่นอีกครั้ง':'คะแนนลดลง '+(-d)+' ข้อ ลองทบทวนแล้วเล่นใหม่'}</p></section><button data-m class='px pbtn w-full py-3 text-white' style='background:var(--red);width:calc(100% - 8px)'>กลับสู่หน้าเมนูหลัก</button>`}
-return `<section class='px p-3 mt-4 mb-6' style='background:var(--card)'><div class='flex justify-between'><span class='font-bold text-[12px]' style='color:var(--amb)'>${Q.kind==='pre'?'แบบทดสอบก่อนเล่น':'แบบทดสอบหลังเล่น'}</span><span class='pf text-[9px]'>${Q.i+1}/${n}</span></div><div class='font-bold mt-3'>${qs[Q.i].q}</div></section><div class='space-y-4'>${Q.opts.map((o,i)=>`<button data-q='${i}' class='px pbtn p-3 text-left flex gap-3 items-center' style='background:#334155;color:#e2e8f0;width:calc(100% - 8px)'><span class='pf text-[11px] flex-none' style='background:var(--amb);color:#020617;padding:8px 9px'>${'ABC'[i]}</span><span class='text-sm'>${o[0]}</span></button>`).join('')}</div>`}
+function qzView(){const qs=QS(),n=qs.length;if(Q.done){const t=getTest(),d=t.post-t.pre;return `<section class='px p-4 mb-5 text-center' style='background:var(--card);--b:var(--grn)'><p class='font-bold mb-4' style='color:var(--grn)'>ผลแบบทดสอบ</p><div class='text-sm mb-1 text-left'>ก่อนเล่น: <b>${t.pre}/${n}</b></div>${seg5(t.pre,'#F59E0B',n)}<div class='text-sm mt-4 mb-1 text-left'>หลังเล่น: <b>${t.post}/${n}</b></div>${seg5(t.post,'#10B981',n)}<p class='mt-4 font-bold'>${d>0?'ความรู้เพิ่มขึ้น '+d+' ข้อ 🎉':d==0?'คะแนนเท่าเดิม ลองฝึกเคสที่พลาดแล้วเล่นอีกครั้ง':'คะแนนลดลง '+(-d)+' ข้อ ลองทบทวนแล้วเล่นใหม่'}</p></section><button data-m class='px pbtn w-full py-3 text-white' style='background:var(--red);min-height:48px;${W}'>กลับเมนูหลัก</button>`}
+let pg='';for(let i=0;i<n;i++)pg+=`<i style='flex:1;height:6px;background:${i<Q.i?'#F59E0B':i===Q.i?'#fde68a':'#0b1220'}'></i>`;
+return `<div class='flex justify-between items-baseline mx-1 mb-2'><span class='font-bold text-[13px]' style='color:var(--amb)'>${Q.kind==='pre'?'แบบทดสอบก่อนเล่น':'แบบทดสอบหลังเล่น'}</span><span class='font-bold text-[12px] text-slate-400'>ข้อ ${Q.i+1}/${n}</span></div><div class='flex gap-[3px] mx-1 mb-4'>${pg}</div><section class='px p-4 mb-5' style='background:var(--card)'><div class='font-bold leading-snug'>${qs[Q.i].q}</div></section><div class='space-y-4'>${Q.opts.map((o,i)=>`<button data-q='${i}' class='px pbtn p-3 text-left flex gap-3 items-center' style='background:#334155;color:#e2e8f0;min-height:56px;${W}'><span class='pf text-[11px] flex-none' style='background:var(--amb);color:#020617;padding:8px 9px'>${'ABC'[i]}</span><span class='text-sm'>${o[0]}</span></button>`).join('')}</div>`}
 function finishGame(){const n=G.list.length;G.pct=Math.round(G.res.reduce((a,r)=>a+r.r,0)/n*100);if(G.practice)return;const b=getBest(),o=b[S.diff];G.newBest=!o||G.score>o.score;if(G.newBest){b[S.diff]={score:G.score,pct:G.pct};S.best=b;ls.set('best',b)}}
-function sumExtra(){const miss=G.res.filter(r=>r.r<1).length,o=getBest()[S.diff],t=getTest();let h=`<section class='px p-3 mb-5 text-sm text-center' style='background:var(--card);--b:#F59E0B'>${G.practice?'โหมดฝึกซ้ำ (ไม่บันทึกสถิติ)':G.newBest?'🏆 สถิติใหม่! '+G.score+' คะแนน':'🏆 สถิติสูงสุดของระดับนี้: '+(o?o.score:0)+' คะแนน (รอด '+(o?o.pct:0)+'%)'}</section>`;h+=BTN('var(--grn)','📤 แชร์ผล','shareResult()');if(miss)h+=BTN('var(--amb)','🔁 ฝึกเฉพาะเคสที่พลาด ('+miss+')','replayMissed()');if(!G.practice&&t.pre!=null)h+=BTN('#38bdf8','📝 ทำแบบทดสอบหลังเล่น','startPost()');if(booth())h+=BTN('#475569','👤 ผู้เล่นคนใหม่','newPlayer()','text-white');return h}
+function sumExtra(){const miss=G.res.filter(r=>r.r<1).length,o=getBest()[S.diff],t=getTest();
+ let h=`<p class='text-center text-sm font-bold mb-5' style='color:var(--amb)'>${G.practice?'โหมดฝึกซ้ำ (ไม่บันทึกสถิติ)':G.newBest?'🏆 สถิติใหม่! '+G.score+' คะแนน':'🏆 สถิติสูงสุดของระดับนี้: '+(o?o.score:0)+' คะแนน (รอด '+(o?o.pct:0)+'%)'}</p>`;
+ if(!G.practice&&t.pre!=null)h+=BTN('#38bdf8','📝 ทำแบบทดสอบหลังเล่น','startPost()');if(miss)h+=BTN('var(--amb)','🔁 ฝึกเฉพาะเคสที่พลาด ('+miss+')','replayMissed()');h+=BTN('var(--grn)','📤 แชร์ผล','shareResult()');if(booth())h+=BTN('#475569','👤 ผู้เล่นคนใหม่','newPlayer()','text-white');return h}
 function replayMissed(){const list=G.res.filter(r=>r.r<1).map(r=>r.x);G={list,i:0,vit:100,risk:0,score:0,res:[],used:0,practice:true};initCase();go('gameplay');startTimer()}
-function showShare(text,copied){showOv(`<h2 class='pf text-xs mb-3' style='color:var(--grn)'>${copied?'คัดลอกข้อความแล้ว':'คัดลอกข้อความนี้ไปแชร์'}</h2><textarea readonly onfocus='this.select()' class='w-full p-2 text-sm mb-4' style='background:#0b1220;color:#e2e8f0;height:110px'>${text}</textarea>`+BTN('var(--amb)','ปิด','closeOv()'),'#10B981')}
+function showShare(text,copied){showOv(`<h2 class='font-bold text-base mb-3' style='color:var(--grn)'>${copied?'คัดลอกข้อความแล้ว':'คัดลอกข้อความนี้ไปแชร์'}</h2><textarea readonly onfocus='this.select()' class='w-full p-2 text-sm mb-4' style='background:#0b1220;color:#e2e8f0;height:110px'>${text}</textarea>`+BTN('var(--amb)','ปิด','closeOv()'),'#10B981')}
 async function shareResult(){const text=`ฉันรอดชีวิต ${G.pct}% ใน CrisisCare 2D (ระดับ${DIFF[S.diff][0]}) ได้ ${G.score} คะแนน มาท้าดูไหม? ${location.origin+location.pathname}`;try{if(navigator.share){await navigator.share({text});return}await navigator.clipboard.writeText(text);showShare(text,1)}catch(e){if(e&&e.name==='AbortError')return;showShare(text,0)}}
 const pad=n=>String(Math.max(n,0)).padStart(2,'0');
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const cap=(a,b,v)=>Math.max(a,Math.min(b,v));
 function bar(v,c){let h='';for(let i=0;i<10;i++)h+=`<i style='flex:1;height:12px;background:${i<Math.ceil(v/10)?c:'#0b1220'}'></i>`;return h}
 function setBars(){$('vt').textContent=G.vit+'%';$('rt').textContent=G.risk+'%';$('vb').innerHTML=bar(G.vit,'#10B981');$('rb').innerHTML=bar(G.risk,'#f97316')}
-function hud(mb){const x=G.list[G.i],L=LV[x.lv],ol='outline:2px solid #475569;padding:2px',tut=untimed(),st=G.story;
-return `<section class='px p-3 mt-4 ${mb}' style='background:var(--card)'><div class='flex justify-between items-center gap-2 mb-3'><button data-quit type='button' aria-label='ออกจากภารกิจ' class='flex-none text-slate-400 text-lg leading-none' style='width:40px;height:40px;margin:-12px -6px -12px -10px'>✕</button><span class='font-bold text-sm truncate flex-1 min-w-0'>${st?'🩹 '+st.hero.name:G.title||L.n}</span>${st?`<div class='flex-1 flex gap-[2px]' title='การฟื้นตัว' style='${ol};max-width:120px'>${bar(G.rec,'#38bdf8').replace(/height:12px/g,'height:8px')}</div>`:''}<span class='font-bold text-[12px] flex-none' style='color:var(--amb)'>${st?'ตอน':'เคสที่'} ${G.i+1}/${G.list.length}</span></div>
-<div class='flex items-center gap-3'><div id='clk' class='px ${tut?'':'pf'} text-lg px-2 py-2 flex-none' style='background:${tut?'#064e3b':'#450a0a'};color:${tut?'#6ee7b7':'var(--red)'};--b:${tut?'var(--grn)':'var(--red)'}'>${tut?'ฝึก':pad(G.t)}</div><div class='flex-1 min-w-0 space-y-1'><div class='text-[12px] flex justify-between'><span>❤ สัญญาณชีพ</span><span id='vt'>${G.vit}%</span></div><div id='vb' class='flex gap-[3px]' style='${ol}'>${bar(G.vit,'#10B981')}</div><div class='text-[12px] flex justify-between pt-1'><span>⚠ ความเสี่ยงภาวะแทรกซ้อน</span><span id='rt'>${G.risk}%</span></div><div id='rb' class='flex gap-[3px]' style='${ol}'>${bar(G.risk,'#f97316')}</div></div></div></section>`}
+function hud(mb){const x=G.list[G.i],L=LV[x.lv],ol='outline:2px solid #334155;padding:2px',tut=untimed(),st=G.story;
+return `<section class='px px-3 py-2 ${mb}' style='background:var(--card)'><div class='flex items-center gap-2'><button data-quit type='button' aria-label='ออกจากภารกิจ' class='flex-none text-slate-400 text-lg leading-none' style='width:40px;height:40px;margin:-4px -4px -4px -8px'>✕</button><div class='flex-1 min-w-0'><div class='flex items-baseline justify-between gap-2'><span class='font-bold text-sm truncate'>${st?'🩹 '+st.hero.name:G.title||L.n}</span><span class='font-bold text-[12px] flex-none' style='color:var(--amb)'>${st?'ตอน':'เคส'} ${G.i+1}/${G.list.length}</span></div>${st?`<div class='flex gap-[2px] mt-1' title='การฟื้นตัว' style='${ol}'>${bar(G.rec,'#38bdf8').replace(/height:12px/g,'height:6px')}</div>`:''}</div><div id='clk' class='flex-none flex items-center justify-center ${tut?'font-bold text-sm':'pf text-sm'}' style='min-width:54px;height:36px;margin-left:4px;background:${tut?'#064e3b':'#450a0a'};color:${tut?'#6ee7b7':'#fb7185'};outline:2px solid ${tut?'var(--grn)':'var(--red)'}'>${tut?'ฝึก':pad(G.t)}</div></div>
+<div class='grid grid-cols-2 gap-3 mt-2'><div class='min-w-0'><div class='text-[12px] flex justify-between mb-1'><span>❤ สัญญาณชีพ</span><span id='vt'>${G.vit}%</span></div><div id='vb' class='flex gap-[2px]' style='${ol}'>${bar(G.vit,'#10B981')}</div></div><div class='min-w-0'><div class='text-[12px] flex justify-between mb-1'><span>⚠ ความเสี่ยง</span><span id='rt'>${G.risk}%</span></div><div id='rb' class='flex gap-[2px]' style='${ol}'>${bar(G.risk,'#f97316')}</div></div></div></section>`}
 function gpView(){if(isDrag())return dragView();if(isMG())return mgView();const x=G.list[G.i];
-return hud('mb-6')+`<div class='px mb-6' style='--b:#020617'>${PixelArtScene({sceneType:SC[x.lv]})}</div>
-<section class='px p-3 mb-6 flex gap-3 items-center' style='background:var(--card);--b:var(--red)'><div class='px flex-none' style='width:96px;--b:#0D9488'>${PixelArtScene({sceneType:'nurse_avatar'})}</div><div><div class='font-bold text-[12px] mb-1' style='color:#5eead4'>อาการผู้ป่วย</div><div class='font-semibold text-sm leading-snug'>${x.c.s}</div></div></section>
-<div class='space-y-4'>${G.opts.map((o,i)=>`<button data-o='${i}' class='px pbtn p-3 text-left flex gap-3 items-center' style='background:#334155;color:#e2e8f0;width:calc(100% - 8px)'><span class='pf text-[11px] flex-none' style='background:var(--amb);color:#020617;padding:8px 9px'>${'ABC'[i]}</span><span class='text-sm'>${o[0]}</span></button>`).join('')}</div><div id='mod'></div>`}
+return hud('mb-4')+`<div class='px mb-4' style='--b:#020617;background:#020617'>${PixelArtScene({sceneType:SC[x.lv]})}</div>
+<section class='px p-3 mb-5 flex gap-3 items-center' style='background:var(--card);--b:var(--red)'><div class='flex-none' aria-hidden='true'>${nurseHead()}</div><div class='min-w-0'><div class='font-bold text-[12px] mb-1' style='color:#fda4af'>อาการผู้ป่วย</div><div class='font-semibold text-sm leading-snug'>${x.c.s}</div></div></section>
+<p class='hs'>คุณจะทำอย่างไร?</p><div class='space-y-4'>${G.opts.map((o,i)=>`<button data-o='${i}' class='px pbtn p-3 text-left flex gap-3 items-center' style='background:#334155;color:#e2e8f0;min-height:56px;${W}'><span class='pf text-[11px] flex-none' style='background:var(--amb);color:#020617;padding:8px 9px'>${'ABC'[i]}</span><span class='text-sm'>${o[0]}</span></button>`).join('')}</div><div id='mod'></div>`}
 function gbind(){menuBind();if(S.screen!=='gameplay')return;if(isDrag()){bindDrag();return}if(isMG()){if(!G.lock)mountMG();return}document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(!G.lock)answer(+b.dataset.o)})}
 function initCase(){const x=G.list[G.i];G.t=caseTime(x);G.tries=0;G.lock=false;G.paused=false;G.t0=Date.now();if(x.c.kind==='drag')initDrag();else if(!isMG())G.opts=shuf(x.c.o)}
 function startGame(l){const st=S.story&&storyById(S.story);let list=[];
@@ -153,17 +192,19 @@ function modal(h,b){$('mod').innerHTML=`<div class='fixed inset-0 z-50 flex item
 function answer(i){G.lock=true;clearInterval(S.tm);const x=G.list[G.i],o=i<0||!G.opts?null:G.opts[i],pen=penFor(),oi=o&&x.c.o?x.c.o.indexOf(o):-1;
 if(o&&o[1]){const first=!G.tries,pts=first?100+G.t*5:50;G.score+=pts;G.vit=cap(0,100,G.vit+5);G.risk=cap(0,100,G.risk-10);setBars();G.res.push({x,r:first?1:.5});
 em('case_done',{story:sid(),case:x.c.id,kind:x.c.kind||'mc',stars:first?3:1,mistakes:G.tries,ms:Date.now()-G.t0,acc:null});
-modal(`<h2 class='pf text-xs mb-3 leading-relaxed' style='color:var(--grn)'>ถูกต้อง! +${pts}</h2><div class='p-3 mb-4 text-sm' style='background:#064e3b;border:2px solid var(--grn)'><b>เกร็ดความรู้:</b> ${x.c.tip}</div><button class='px pbtn w-full py-3 text-slate-900' style='background:var(--grn);width:calc(100% - 8px)' onclick='nextCase()'>${nextLbl()}</button>`,'#10B981')}
+modal(`<h2 class='font-bold text-base mb-3 leading-relaxed' style='color:var(--grn)'>ถูกต้อง! +${pts}</h2><div class='p-3 mb-4 text-sm' style='background:#064e3b;border:2px solid var(--grn)'><b>เกร็ดความรู้:</b> ${x.c.tip}</div><button class='px pbtn w-full py-3 text-slate-900' style='background:var(--grn);width:calc(100% - 8px)' onclick='nextCase()'>${nextLbl()}</button>`,'#10B981')}
 else{G.tries++;G.vit=cap(0,100,G.vit-pen);G.risk=cap(0,100,G.risk+20);setBars();em('mistake',{story:sid(),case:x.c.id,type:o?'mc':'timeout',key:o?oi:null});const why=o?o[2]:'หมดเวลา! ผู้ป่วยไม่ได้รับการช่วยเหลือทันที อาการทรุดลงอย่างรวดเร็ว ในภาวะฉุกเฉินทุกวินาทีมีค่า';
-modal(`<h2 class='pf text-xs mb-3 leading-relaxed text-center' style='color:var(--red)'>การปฐมพยาบาลไม่ถูกต้อง</h2><div class='p-3 mb-3 text-sm' style='background:#4c0519;border:2px solid var(--red)'><b style='color:#fda4af'>⚠ ความเสี่ยงทางการแพทย์</b><br>${why}</div><div class='p-3 mb-4 text-sm' style='background:#064e3b;border:2px solid var(--grn)'><b style='color:#6ee7b7'>✔ ขั้นตอนที่ถูกต้อง</b><ol class='list-decimal pl-5 mt-1 space-y-1'>${x.c.st.map(t=>`<li>${t}</li>`).join('')}</ol><div class='mt-2 text-xs'>สายด่วนการแพทย์ฉุกเฉิน <b>1669</b></div></div><div class='grid grid-cols-2 gap-3'><button class='px pbtn py-3 text-sm text-slate-900' style='background:var(--amb)' onclick='retry()'>ลองใหม่อีกครั้ง</button><button class='px pbtn py-3 text-sm text-white' style='background:#475569' onclick='skipCase()'>เคสถัดไป</button></div>`,'#E11D48')}}
+modal(`<h2 class='font-bold text-base mb-3 leading-relaxed text-center' style='color:var(--red)'>การปฐมพยาบาลไม่ถูกต้อง</h2><div class='p-3 mb-3 text-sm' style='background:#4c0519;border:2px solid var(--red)'><b style='color:#fda4af'>⚠ ความเสี่ยงทางการแพทย์</b><br>${why}</div><div class='p-3 mb-4 text-sm' style='background:#064e3b;border:2px solid var(--grn)'><b style='color:#6ee7b7'>✔ ขั้นตอนที่ถูกต้อง</b><ol class='list-decimal pl-5 mt-1 space-y-1'>${x.c.st.map(t=>`<li>${t}</li>`).join('')}</ol><div class='mt-2 text-xs'>สายด่วนการแพทย์ฉุกเฉิน <b>1669</b></div></div><div class='grid grid-cols-2 gap-3'><button class='px pbtn py-3 text-sm text-slate-900' style='background:var(--amb)' onclick='retry()'>ลองใหม่อีกครั้ง</button><button class='px pbtn py-3 text-sm text-white' style='background:#475569' onclick='skipCase()'>เคสถัดไป</button></div>`,'#E11D48')}}
 function retry(){$('mod').innerHTML='';const x=G.list[G.i];G.t=caseTime(x);G.lock=false;G.paused=false;if(x.c.kind==='drag'){initDrag();render()}else if(isMG())render();else{const c=$('clk');c.textContent=pad(G.t);c.classList.remove('blinkp')}startTimer()}
 function skipCase(){const x=G.list[G.i];G.res.push({x,r:0});em('case_done',{story:sid(),case:x.c.id,kind:x.c.kind||'mc',stars:0,mistakes:G.tries,ms:Date.now()-G.t0,acc:null,skipped:true});nextCase()}
 function nextCase(){const n=G.list.length;G.i++;if(G.story)G.rec=G.i>=n?100:Math.round(10+90*G.i/n);
  if(G.i>=n){clearInterval(S.tm);finishGame();if(!G.practice)em('run_done',{story:sid(),stars:runStars(),ms:Date.now()-(G.t0run||Date.now()),pct:G.pct});go('summary');return}
  // ล็อกก่อน render: มินิเกมจะเริ่ม (เช่นเสียงจังหวะ CPR) หลังปิดการ์ดเรื่องเล่า
  initCase();const ch=G.story&&G.list[G.i].ch,br=!!(ch&&ch.bridge);if(br){G.lock=true;G.paused=true}render();if(br)showBridge();startTimer()}
-function sumView(){const n=G.list.length,pct=Math.round(G.res.reduce((a,r)=>a+r.r,0)/n*100),col=pct>=70?'#10B981':pct>=40?'#F59E0B':'#E11D48';let sg='';for(let i=0;i<20;i++)sg+=`<i style='flex:1;height:26px;background:${i<Math.round(pct/5)?col:'#0b1220'}'></i>`;
-return epiView()+`<section class='px p-4 mt-4 mb-6 text-center' style='background:var(--card)'><p class='pf text-[10px] mb-3' style='color:var(--grn)'>MISSION COMPLETE</p><h2 class='font-bold mb-3'>สรุปผลการรักษา</h2><div class='pf text-3xl mb-2' style='color:${col}'>${pct}%</div><div class='text-xs text-slate-400 mb-3'>อัตราการรอดชีวิต</div><div class='flex gap-[3px] mb-4' style='outline:3px solid #475569;padding:3px'>${sg}</div><div class='flex justify-around text-sm'><div>⏱ ${Math.floor(G.used/60)} นาที ${G.used%60} วิ</div><div>⭐ ${G.score} คะแนน</div></div></section>`+G.res.map((r,j)=>`<section class='px p-3 mb-5 flex gap-3 text-sm' style='background:var(--card);--b:${r.r==1?'#10B981':r.r?'#F59E0B':'#E11D48'}'><div class='pf flex-none text-xs' style='color:${r.r==1?'#10B981':r.r?'#F59E0B':'#E11D48'}'>${r.r==1?'✔':r.r?'~':'✘'}</div><div><div class='font-bold'>${G.story?'ตอนที่ '+(j+1):'เคสที่ '+(j+1)+' · '+LV[r.x.lv].n}</div><div class='text-slate-300 mt-1'>${r.x.c.tip}</div></div></section>`).join('')+`${sumExtra()}<button data-m class='px pbtn w-full mt-2 py-3 text-white' style='background:var(--red);width:calc(100% - 8px)'>กลับสู่หน้าเมนูหลัก</button>`}
+function sumView(){const n=G.list.length,pct=Math.round(G.res.reduce((a,r)=>a+r.r,0)/n*100),col=pct>=70?'#10B981':pct>=40?'#F59E0B':'#E11D48',ok=G.res.filter(r=>r.r==1).length;let sg='';for(let i=0;i<20;i++)sg+=`<i style='flex:1;height:20px;background:${i<Math.round(pct/5)?col:'#0b1220'}'></i>`;
+const chip=t=>`<span class='flex-1 py-2 text-[13px] font-bold' style='background:#0b1220'>${t}</span>`;
+return epiView()+`<section class='px p-4 mb-5 text-center' style='background:var(--card);--b:${col}'><p class='pf text-[10px]' style='color:var(--grn)'>MISSION COMPLETE</p><div class='pf text-4xl mt-4 mb-2' style='color:${col}'>${pct}%</div><div class='text-[12px] text-slate-400 mb-3'>อัตราการรอดชีวิต</div><div class='flex gap-[2px] mb-4' style='outline:2px solid #334155;padding:2px'>${sg}</div><div class='flex gap-2'>${chip('✔ ถูก '+ok+'/'+n)}${chip('⭐ '+G.score)}${chip('⏱ '+Math.floor(G.used/60)+':'+pad(G.used%60))}</div></section>
+<p class='hs'>สิ่งที่ได้เรียนรู้</p><div class='space-y-3 mb-6'>`+G.res.map((r,j)=>{const k=r.r==1?'#10B981':r.r?'#F59E0B':'#E11D48';return `<div class='flex gap-3 p-3 mx-1' style='background:var(--card);border-left:4px solid ${k}'><span class='pf flex-none text-xs mt-1' style='color:${k}'>${r.r==1?'✔':r.r?'~':'✘'}</span><div class='min-w-0'><div class='font-bold text-sm'>${G.story?'ตอนที่ '+(j+1):'เคสที่ '+(j+1)+' · '+LV[r.x.lv].n}</div><div class='text-[13px] text-slate-300 mt-1 leading-relaxed'>${r.x.c.tip}</div></div></div>`}).join('')+`</div>${sumExtra()}<button data-m class='px pbtn w-full py-3 text-white' style='background:#475569;min-height:48px;${W}'>กลับเมนูหลัก</button>`}
 // [ชื่อ, จำนวนเคส, วินาทีเคสเลือกคำตอบ, สี, วินาทีเคสลากของ]
 const DIFF={easy:['ง่าย',3,20,'#10B981',35],med:['ปานกลาง',6,15,'#F59E0B',28],hard:['ยาก',9,10,'#E11D48',20]};
 const LV=[
@@ -180,6 +221,8 @@ blanket:{n:'ผ้าห่ม',a:['............','............','.kkkkkkkkkk.',
 pliers:{n:'คีม',a:['............','.kk.........','.kgk........','..kgk.......','...kgk.kk...','....kgkgk...','.....kgk....','....kgkgk...','...krk.krk..','..krk...krk.','.krk.....krk','.kk.......kk']},
 water:{n:'น้ำดื่ม',a:['....cccc....','....cccc....','.....cc.....','....cbbc....','...cbwbbc...','...cbwbbc...','...cwwwwc...','...cwwwwc...','...cbwbbc...','...cbwbbc...','...cbbbbc...','....cccc....']},
 alcohol:{n:'แอลกอฮอล์',a:['....oooo....','....oooo....','...gwwwwg...','..gwwwwwwg..','..gwwwwwwg..','..gyyyyyyg..','..gykkkkyg..','..gyyyyyyg..','..gykkyyyg..','..gwwwwwwg..','..gwwwwwwg..','...gggggg...']}};
+// ภาพไอคอนของ: ใช้ภาพ 16x16 จาก js/art.js ถ้ามี ไม่งั้นใช้ภาพ 12x12 เดิม (ขนาดบนจอใกล้เคียงกัน)
+const itSvg=(k,s=4)=>{const a=window.ITEM_ART&&ITEM_ART[k];return a?sprite(a,Math.max(2,Math.round(s*.75)),EP,OL):sprite(ITEMS[k].a,s,PAL,OL)};
 const HAND=['...kk....','..kwwk...','..kwwk...','..kwwkkk.','..kwwwwwk','.kkwwwwwk','kwkwwwwwk','kwwwwwwwk','.kwwwwwwk','..kwwwwk.','...kkkk..'];
 // ภาพผู้ป่วยระยะใกล้ 48x32 ต่อเคส: CU[art](R,P,s) s={t,vit,done,placed,pressing,fx}
 const CU={bleed(R,P,s){const t=s.t,has=k=>s.done.includes(k),gl=has('gloves'),stop=has('gauze'),gz=stop||s.placed,fx=s.fx,v=s.vit,
@@ -222,25 +265,32 @@ function initDrag(){const c=G.list[G.i].c;G.demo=!seen('drag');G.guided=G.demo||
  G.dr={k:0,done:[],placed:false,prog:0,pressing:false,fx:null,miss:0,sel:null,drag:null,late:false,tick:0,last:Date.now(),tray:shuf([...c.steps.map(s=>s.item),...Object.keys(c.decoys)])}}
 function nextCoach(){const s=G.list[G.i].c.steps[G.dr.k];if(!s)return '';if(G.dr.placed)return s.holdCoach;return G.guided?s.coach:''}
 function dragView(){const c=G.list[G.i].c;
-return hud('mb-4')+`<section class='px p-2 mb-4 flex gap-3 items-center' style='background:var(--card);--b:#0D9488'><div id='cav' class='flex-none'>${sprite(NURSE.slice(0,10),4,NP)}</div><div class='min-w-0'><div class='text-[12px] text-slate-400 leading-snug'>${c.s}</div><div id='coach' class='font-semibold text-sm leading-snug mt-1' style='color:#99f6e4;min-height:2.6em'></div></div></section>
-<div id='cuw' class='px mb-3' style='--b:#020617'><div class='w-full flex justify-center'><canvas id='cu' data-fit width='${GW}' height='${GH}' class='block' style='touch-action:none'></canvas></div></div>
+return hud('mb-4')+`<section class='px p-2 mb-4 flex gap-3 items-center' style='background:var(--card);--b:#0D9488'><div id='cav' class='flex-none'>${nurseHead()}</div><div class='min-w-0'><div class='text-[12px] text-slate-400 leading-snug'>${c.s}</div><div id='coach' class='font-semibold text-sm leading-snug mt-1' style='color:#99f6e4;min-height:2.6em'></div></div></section>
+<div id='cuw' class='px mb-3' style='--b:#020617'><div class='w-full flex justify-center'><canvas id='cu' data-fit width='${GW*2}' height='${GH*2}' class='block' style='touch-action:none'></canvas></div></div>
 <div class='flex items-center gap-3 mb-1 px-1' style='min-height:36px'><div id='dots' class='flex gap-2 flex-none'></div><div id='hold' class='flex-1 min-w-0' style='display:none'><div id='hl' class='text-[12px] mb-1'>✋ กดค้างที่แผล</div><div id='hb' class='flex gap-[3px]' style='outline:2px solid #475569;padding:2px'></div></div></div>
 <p id='real' class='text-[12px] mb-3 px-1' style='min-height:18px;color:#fcd34d'></p>
-<div class='grid grid-cols-3 gap-2'>${G.dr.tray.map(k=>`<div data-it='${k}' class='px it p-2 flex flex-col items-center' style='background:#334155'>${sprite(ITEMS[k].a,4)}<span class='text-[12px] mt-1 leading-tight text-center'>${ITEMS[k].n}</span></div>`).join('')}</div><div id='mod'></div>`}
+<div class='grid grid-cols-3 gap-2'>${G.dr.tray.map(k=>`<div data-it='${k}' class='px it p-2 flex flex-col items-center' style='background:#334155'>${itSvg(k)}<span class='text-[12px] mt-1 leading-tight text-center'>${ITEMS[k].n}</span></div>`).join('')}</div><div id='mod'></div>`}
 function setCoach(h){const e=$('coach');if(!e)return;e.innerHTML=h;const a=$('cav');if(a){a.classList.add('bob');clearTimeout(S.cb);S.cb=setTimeout(()=>a.classList.remove('bob'),1400)}}
 function updDrag(){const d=G.dr,c=G.list[G.i].c,s=c.steps[d.k],lv=guideLv();
  const dt=$('dots');if(dt)dt.innerHTML=c.steps.map((z,i)=>`<i style='display:inline-block;width:14px;height:14px;background:${i<d.k?'#10B981':'#0b1220'};outline:2px solid ${i===d.k?'#F59E0B':'#475569'}'></i>`).join('');
  document.querySelectorAll('[data-it]').forEach(el=>{const k=el.dataset.it,cur=!!s&&k===s.item;el.classList.toggle('used',d.done.includes(k)||(d.placed&&cur));el.classList.toggle('glow',cur&&!d.placed&&(lv>=1||(lv===0&&d.late)));el.classList.toggle('sel',d.sel===k)});
  const h=$('hold');if(h)h.style.display=d.placed?'':'none';const hl=$('hl');if(hl&&s)hl.textContent=s.holdLabel||'✋ กดค้างที่แผล';const hb=$('hb');if(hb&&s&&s.hold)hb.innerHTML=bar(d.prog/(s.hold*10),'#10B981');
  const r=$('real');if(r)r.textContent=d.placed&&s&&s.real?s.real:''}
-function drawCU(){const cv=$('cu');if(!cv||!isDrag())return;const c=G.list[G.i].c,d=G.dr,s=c.steps[d.k],x=cv.getContext('2d');x.imageSmoothingEnabled=false;
- const R=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a,b,w,h)},P=(a,b,col)=>R(a,b,1,1,col),F=(z,col)=>{R(z[0],z[1],z[2],1,col);R(z[0],z[1]+z[3]-1,z[2],1,col);R(z[0],z[1],1,z[3],col);R(z[0]+z[2]-1,z[1],1,z[3],col)},bl=(d.tick>>2)%2;
- CU[c.art](R,P,{t:d.tick,vit:G.vit,done:d.done,placed:d.placed,pressing:d.pressing,fx:d.fx});
+// ขยายภาพ 2 เท่าแบบ Scale2x: ขอบเฉียงเนียน มุมมนขึ้น แต่ยังเป็นพิกเซลคม (จุดวางของยังใช้ตาราง 48x32 เดิม)
+function scale2x(src,dst){const w=src.width,h=src.height,a=new Uint32Array(src.getContext('2d').getImageData(0,0,w,h).data.buffer),dc=dst.getContext('2d'),out=dc.createImageData(w*2,h*2),o=new Uint32Array(out.data.buffer),W2=w*2;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const P=a[y*w+x],A=y?a[(y-1)*w+x]:P,D=y<h-1?a[(y+1)*w+x]:P,C=x?a[y*w+x-1]:P,B=x<w-1?a[y*w+x+1]:P,i=y*2*W2+x*2;
+  o[i]=C===A&&C!==D&&A!==B?A:P;o[i+1]=A===B&&A!==C&&B!==D?B:P;o[i+W2]=D===C&&D!==B&&C!==A?C:P;o[i+W2+1]=B===D&&B!==A&&D!==C?D:P}
+ dc.putImageData(out,0,0)}
+function drawCU(){const cv=$('cu');if(!cv||!isDrag())return;const c=G.list[G.i].c,d=G.dr,s=c.steps[d.k],hd=window.CU_HD&&CU_HD[c.art]&&cv.width===GW*2?CU_HD[c.art]:null,k=hd?2:1,off=hd?cv:S.cuo||(S.cuo=Object.assign(document.createElement('canvas'),{width:GW,height:GH})),x=hd?cv.getContext('2d'):off.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=false;
+ const R=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a,b,w,h)},P=(a,b,col)=>R(a,b,1,1,col),F=(z,col)=>{const [a,b,w,h]=z.map(v=>v*k);R(a,b,w,k,col);R(a,b+h-k,w,k,col);R(a,b,k,h,col);R(a+w-k,b,k,h,col)},bl=(d.tick>>2)%2;
+ // เคสที่มีภาพละเอียด (js/art.js) วาด 96x64 ตรงๆ · เคสอื่นวาด 48x32 แล้วขยายแบบ Scale2x
+ (hd||CU[c.art])(R,P,{t:d.tick,vit:G.vit,done:d.done,placed:d.placed,pressing:d.pressing,fx:d.fx});
  // ระหว่างลาก: กรอบทุกจุดวางกะพริบ (ไม่บอกว่าจุดไหนถูก)
  if((d.drag&&d.drag.moved)||d.sel){if(bl)Object.keys(c.zones).forEach(k=>{if(k!=='body')F(c.zones[k],'#f8fafc')})}
  // โหมดสอน: จุดเป้าหมายสีเหลือง, จุดกดค้างสีเขียว
  if(s&&!d.fx&&G.guided&&d.placed)F(c.zones[s.zone],bl?'#10B981':'#6ee7b7');
- else if(s&&!d.fx&&guideLv()>=1)F(c.zones[s.zone],bl?'#F59E0B':'#fde047')}
+ else if(s&&!d.fx&&guideLv()>=1)F(c.zones[s.zone],bl?'#F59E0B':'#fde047');
+ if(!hd){if(cv.width===GW*2)scale2x(off,cv);else cv.getContext('2d').drawImage(off,0,0)}}
 function dragTick(){if(!isDrag()||!$('cu')){clearInterval(S.anim);return}const d=G.dr,s=G.list[G.i].c.steps[d.k],now=performance.now(),dt=Math.min(500,now-(d.tt||now));d.tt=now;d.tick++;if(G.lock)d.pressing=false;
  // หลอดกดค้างนับตามเวลาจริง (ไม่ขึ้นกับความถี่ของ timer) ปล่อยก่อนเต็มหลอดจะค่อยๆ ลดลง
  if(d.placed&&s){d.prog=d.pressing?d.prog+dt:Math.max(0,d.prog-dt/2);const hb=$('hb');if(hb)hb.innerHTML=bar(d.prog/(s.hold*10),'#10B981');if(d.prog>=s.hold*1000)stepDone()}
@@ -250,13 +300,15 @@ function bindDrag(){const cv=$('cu');document.querySelectorAll('[data-it]').forE
  cv.onpointerdown=cuDown;cv.onpointerup=cv.onpointercancel=()=>{G.dr.pressing=false};
  setCoach(G.guided?nextCoach():`ลงมือช่วย${G.list[G.i].c.who}เลย! ลากของจากกระเป๋าไปใช้ให้ถูกลำดับ`);updDrag();drawCU();
  clearInterval(S.anim);S.anim=setInterval(dragTick,120);
- if(G.demo&&G.dr.k===0)setTimeout(()=>{if(isDrag()&&G.dr.k===0&&!G.dr.drag&&!G.lock)ghostDemo()},900)}
+ if(G.demo&&G.dr.k===0)setTimeout(()=>{if(isDrag()&&G.dr.k===0&&!G.dr.drag&&!G.lock)ghostDemo()},900);requestAnimationFrame(fitTray)}
+// จอเตี้ย: เลื่อนให้เห็นฉากกับถาดของครบในจอเดียว (ลากได้โดยไม่ต้องเลื่อน) แต่ไม่เลยกล่องคำแนะนำ
+function fitTray(){const a=document.querySelectorAll('[data-it]'),co=$('coach');if(!a.length||!co)return;const over=a[a.length-1].getBoundingClientRect().bottom+12-innerHeight;if(over>0)window.scrollTo(0,Math.min(scrollY+over,co.closest('section').getBoundingClientRect().top+scrollY-8))}
 const act=()=>{if(G.dr)G.dr.last=Date.now()};
 function gridAt(cx,cy){const cv=$('cu');if(!cv)return null;const b=cv.getBoundingClientRect();if(cx<b.left||cx>b.right||cy<b.top||cy>b.bottom)return null;return{x:(cx-b.left)/b.width*GW,y:(cy-b.top)/b.height*GH}}
 const inZone=(p,z,pad=1)=>p.x>=z[0]-pad&&p.x<z[0]+z[2]+pad&&p.y>=z[1]-pad&&p.y<z[1]+z[3]+pad;
 function trayDown(e){const el=e.currentTarget,k=el.dataset.it;if(G.lock||el.classList.contains('used'))return;e.preventDefault();act();killGhost();
  try{el.setPointerCapture(e.pointerId)}catch(_){}
- const fl=document.createElement('div');fl.id='fl';fl.style.cssText='position:fixed;left:0;top:0;z-index:70;pointer-events:none;transform:translate(-50%,-50%) scale(1.25);display:none';fl.innerHTML=sprite(ITEMS[k].a,4);document.body.appendChild(fl);
+ const fl=document.createElement('div');fl.id='fl';fl.style.cssText='position:fixed;left:0;top:0;z-index:70;pointer-events:none;transform:translate(-50%,-50%) scale(1.25);display:none';fl.innerHTML=itSvg(k);document.body.appendChild(fl);
  G.dr.drag={k,fl,x0:e.clientX,y0:e.clientY,moved:false}}
 function trayMove(e){const g=G.dr&&G.dr.drag;if(!g)return;if(!g.moved&&Math.hypot(e.clientX-g.x0,e.clientY-g.y0)>8){g.moved=true;g.fl.style.display='';G.dr.sel=null;updDrag()}if(g.moved){g.fl.style.left=e.clientX+'px';g.fl.style.top=e.clientY+'px'}}
 function trayUp(e){const g=G.dr&&G.dr.drag;if(!g)return;g.fl.remove();G.dr.drag=null;
@@ -297,7 +349,7 @@ function ghostDemo(){killGhost();if(!isDrag()||G.lock||G.dr.drag)return;const c=
  const el=document.querySelector(`[data-it="${s.item}"]`),cv=$('cu');if(!el||!cv)return;
  const a=el.getBoundingClientRect(),b=cv.getBoundingClientRect(),z=c.zones[s.zone],x1=a.left+a.width/2,y1=a.top+a.height/2,x2=b.left+(z[0]+z[2]/2)/GW*b.width,y2=b.top+(z[1]+z[3]/2)/GH*b.height;
  const g=document.createElement('div');g.id='ghost';g.style.cssText='position:fixed;left:0;top:0;z-index:70;pointer-events:none';
- g.innerHTML=`<div style='opacity:.75;transform:translate(-50%,-50%)'>${sprite(ITEMS[s.item].a,4)}</div><div style='position:absolute;left:-16px;top:4px'>${sprite(HAND,4)}</div>`;document.body.appendChild(g);
+ g.innerHTML=`<div style='opacity:.75;transform:translate(-50%,-50%)'>${itSvg(s.item)}</div><div style='position:absolute;left:-16px;top:4px'>${sprite(HAND,4)}</div>`;document.body.appendChild(g);
  const T=(x,y)=>`translate(${x}px,${y}px)`;
  if(!g.animate){g.style.transform=T(x2,y2);setTimeout(killGhost,1500);return}
  g.animate([{transform:T(x1,y1),opacity:0},{transform:T(x1,y1),opacity:1,offset:.15},{transform:T(x2,y2),opacity:1,offset:.7},{transform:T(x2,y2),opacity:0}],{duration:1600,iterations:2,easing:'ease-in-out'}).onfinish=killGhost}
@@ -318,9 +370,9 @@ const nextLbl=()=>G.i+1>=G.list.length?'ดูผลสรุป ▶':G.story?'�
 const runStars=()=>G.pct>=85?3:G.pct>=60?2:1;
 const starRow=n=>[1,2,3].map(i=>`<span style='color:${i<=n?'#F59E0B':'#334155'}'>★</span>`).join(' ');
 function doneModal(x,star,pts,note){const c=x.c,nx=G.list[G.i+1];
- modal(`<h2 class='pf text-xs mb-3 leading-relaxed' style='color:var(--grn)'>ช่วย${c.who||'ผู้ป่วย'}ได้! +${pts}</h2><div class='text-3xl mb-3 text-center'>${starRow(star)}</div>${note?`<p class='text-sm mb-3 text-center'>${note}</p>`:''}<div class='p-3 mb-4 text-sm' style='background:#064e3b;border:2px solid var(--grn)'><b style='color:#6ee7b7'>✔ ทำแบบนี้ในชีวิตจริง</b><ol class='list-decimal pl-5 mt-1 space-y-1'>${(c.st||[]).map(t=>`<li>${t}</li>`).join('')}</ol></div>${G.guided&&G.i===0&&nx&&(nx.c.kind||'mc')==='mc'?"<p class='text-xs text-slate-400 mb-3'>เคสต่อไปเริ่มจับเวลาแล้ว ลุยเลย!</p>":''}<button class='px pbtn w-full py-3 text-slate-900' style='background:var(--grn);width:calc(100% - 8px)' onclick='nextCase()'>${nextLbl()}</button>`,'#10B981')}
+ modal(`<h2 class='font-bold text-base mb-3 leading-relaxed' style='color:var(--grn)'>ช่วย${c.who||'ผู้ป่วย'}ได้! +${pts}</h2><div class='text-3xl mb-3 text-center'>${starRow(star)}</div>${note?`<p class='text-sm mb-3 text-center'>${note}</p>`:''}<div class='p-3 mb-4 text-sm' style='background:#064e3b;border:2px solid var(--grn)'><b style='color:#6ee7b7'>✔ ทำแบบนี้ในชีวิตจริง</b><ol class='list-decimal pl-5 mt-1 space-y-1'>${(c.st||[]).map(t=>`<li>${t}</li>`).join('')}</ol></div>${G.guided&&G.i===0&&nx&&(nx.c.kind||'mc')==='mc'?"<p class='text-xs text-slate-400 mb-3'>เคสต่อไปเริ่มจับเวลาแล้ว ลุยเลย!</p>":''}<button class='px pbtn w-full py-3 text-slate-900' style='background:var(--grn);width:calc(100% - 8px)' onclick='nextCase()'>${nextLbl()}</button>`,'#10B981')}
 function mgView(){const c=G.list[G.i].c;
- return hud('mb-3')+`<section class='px p-2 mb-3 flex gap-3 items-center' style='background:var(--card);--b:#0D9488'><div id='cav' class='flex-none'>${sprite(NURSE.slice(0,10),4,NP)}</div><div class='min-w-0'><div class='text-[12px] text-slate-400 leading-snug'>${c.s}</div><div id='coach' class='font-semibold text-sm leading-snug mt-1' style='color:#99f6e4;min-height:2.6em'></div></div></section><div id='mg' style='min-height:420px'></div><div id='mod'></div>`}
+ return hud('mb-3')+`<section class='px p-2 mb-3 flex gap-3 items-center' style='background:var(--card);--b:#0D9488'><div id='cav' class='flex-none'>${nurseHead()}</div><div class='min-w-0'><div class='text-[12px] text-slate-400 leading-snug'>${c.s}</div><div id='coach' class='font-semibold text-sm leading-snug mt-1' style='color:#99f6e4;min-height:2.6em'></div></div></section><div id='mg' style='min-height:420px'></div><div id='mod'></div>`}
 function mountMG(){const x=G.list[G.i],k=x.c.kind,m=MINIGAMES[k],el=$('mg');if(!el)return;const g=G.mg={m,miss:0,fin:0},me=()=>G.mg===g;
  const api={guided:S.diff==='easy'||!seen('mg_'+k),locked:()=>!!G.lock||!me(),coach:h=>{if(me())setCoach(h)},step:()=>{if(me())vib(15)},mistake:(t,key)=>{if(me())mgMistake(t,key)},done:o=>{if(me())mgDone(o||{})}};
  try{m.mount(el,x.c,api)}catch(e){console.warn('minigame '+k,e);el.innerHTML=`<p class='text-sm mb-4'>โหลดมินิเกมไม่สำเร็จ</p>`+BTN('#475569','ข้ามเคสนี้','skipCase()','text-white')}}
@@ -342,16 +394,17 @@ const storiesFor=l=>STORIES.filter(s=>s&&s.lv===l&&Array.isArray(s.chapters)&&s.
 const storyFor=l=>storiesFor(l)[0]||null;
 // ด่านที่มีหลายเรื่อง: ให้ผู้เล่นเลือกเรื่องก่อน
 function pickLevel(l){const a=storiesFor(l);if(!a.length){S.story=null;gate(l);return}if(a.length===1){openStory(a[0].id);return}
- showOv(`<h2 class='pf text-xs mb-4' style='color:var(--amb)'>เลือกเรื่อง</h2>`+a.map(s=>{const ic=s.incident||{};return `<button class='px pbtn p-3 mb-4 text-left block' style='background:#334155;color:#e2e8f0;width:calc(100% - 8px)' onclick="closeOv();openStory('${s.id}')"><div class='font-bold text-sm leading-snug'>📖 ${s.title}</div><div class='text-[12px] text-slate-400 mt-1'>${s.hero.name} · ${[ic.when,ic.where].filter(Boolean).join(' · ')}</div></button>`}).join('')+BTN('#475569','กลับ','closeOv()','text-white'),'#F59E0B')}
+ showOv(`<h2 class='font-bold text-base mb-4' style='color:var(--amb)'>เลือกเรื่อง</h2>`+a.map(s=>{const ic=s.incident||{};return `<button class='px pbtn p-3 mb-4 text-left block' style='background:#334155;color:#e2e8f0;width:calc(100% - 8px)' onclick="closeOv();openStory('${s.id}')"><div class='font-bold text-sm leading-snug'>📖 ${s.title}</div><div class='text-[12px] text-slate-400 mt-1'>${s.hero.name} · ${[ic.when,ic.where].filter(Boolean).join(' · ')}</div></button>`}).join('')+BTN('#475569','กลับ','closeOv()','text-white'),'#F59E0B')}
 function openStory(id){S.story=id;go('story')}
-function storyView(){const st=storyById(S.story),back=`<button data-m class='px pbtn w-full py-3 text-white' style='background:#475569;width:calc(100% - 8px)'>กลับ</button>`;if(!st)return back;
- const ic=st.incident||{},h=st.hero||{},b0=st.chapters[0]&&st.chapters[0].bridge;
- return `<section class='px p-3 mt-4 mb-5' style='background:var(--card);--b:var(--amb)'><div class='font-bold text-[12px] mb-2' style='color:var(--amb)'>เรื่องจากเหตุการณ์จริง</div><h2 class='font-bold leading-snug mb-1'>${st.title}</h2><div class='text-[12px] text-slate-400 mb-2'>${[ic.when,ic.where].filter(Boolean).join(' · ')}</div><p class='text-sm leading-relaxed'>${ic.fact||''}</p>${ic.src?`<a href='${ic.src}' target='_blank' rel='noopener' class='inline-block text-[12px] underline mt-2' style='color:#7dd3fc'>ที่มาของข้อมูล ↗</a>`:''}</section>
- <div class='px mb-5' style='--b:#020617'>${PixelArtScene({sceneType:SC[st.lv]})}</div>
- <section class='px p-3 mb-6' style='background:var(--card);--b:#38bdf8'><div class='font-bold mb-2'>${h.name||''}${h.age?' · '+h.age+' ปี':''}${h.role?' · '+h.role:''}</div><div class='text-sm space-y-2 leading-relaxed'>${(st.intro||[]).map(t=>`<p>${t}</p>`).join('')}${b0?`<p style='color:#fcd34d'>${b0}</p>`:''}</div><p class='text-[12px] text-slate-500 mt-3'>${st.tag||'ตัวละครสมมติ · สถานการณ์จำลองจากเหตุการณ์จริง'}</p></section>`
- +BTN('var(--red)',`ช่วย${h.name||'ผู้ป่วย'} ▶`,`gate(${st.lv})`,'text-white')+back}
+function storyView(){const st=storyById(S.story);if(!st)return `<button data-m class='px pbtn w-full py-3 text-white' style='background:#475569;${W}'>กลับ</button>`;
+ const ic=st.incident||{},h=st.hero||{},b0=st.chapters[0]&&st.chapters[0].bridge,c=LVC[st.lv]||'#F59E0B';
+ return `<div class='flex items-center gap-2 mb-2'><button data-m class='flex-none font-bold text-sm text-slate-300' style='min-height:44px;padding-right:12px'>‹ เมนู</button><span class='flex-1'></span><span class='text-[12px] font-bold' style='color:${c}'>ด่าน ${st.lv+1} · ${LV[st.lv].en}</span></div>
+ <div class='px mb-4' style='--b:#020617;background:#020617'>${PixelArtScene({sceneType:SC[st.lv]})}</div>
+ <div class='mx-1'><p class='text-[12px] font-bold' style='color:var(--amb)'>📍 เรื่องจากเหตุการณ์จริง</p><h2 class='font-bold text-xl leading-snug mt-1'>${st.title}</h2><p class='text-[12px] text-slate-400 mt-1'>${[ic.when,ic.where].filter(Boolean).join(' · ')}</p><p class='text-sm leading-relaxed text-slate-300 mt-3'>${ic.fact||''}</p>${ic.src?`<a href='${ic.src}' target='_blank' rel='noopener' class='inline-block text-[12px] underline mt-2' style='color:#7dd3fc;padding:6px 0'>ที่มาของข้อมูล ↗</a>`:''}</div>
+ <section class='px p-3 mt-4 mb-2' style='background:var(--card);--b:#38bdf8'><div class='flex items-baseline gap-2 flex-wrap'><span class='font-bold text-lg'>🩹 ${h.name||''}</span>${h.age?`<span class='text-sm text-slate-400'>${h.age} ปี</span>`:''}</div>${h.role?`<p class='text-[12px] leading-snug' style='color:#7dd3fc'>${h.role}</p>`:''}<div class='text-sm space-y-2 leading-relaxed mt-3'>${(st.intro||[]).map(t=>`<p>${t}</p>`).join('')}</div>${b0?`<p class='text-sm leading-relaxed font-bold mt-3 p-2' style='background:#451a03;color:#fcd34d;outline:2px solid #b45309'>⚠ ${b0}</p>`:''}<p class='text-[12px] text-slate-500 mt-3'>${st.tag||'ตัวละครสมมติ · สถานการณ์จำลองจากเหตุการณ์จริง'}</p></section>
+ <div class='sticky bottom-0 pt-6' style='padding-bottom:calc(4px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(15,23,42,0),var(--bg) 40%)'>${BTN('var(--red)',`ช่วย${h.name||'ผู้ป่วย'} ▶`,`gate(${st.lv})`,'text-white text-base').replace('mb-4','mb-2')}</div>`}
 function epiView(){const st=G.story;if(!st||G.practice)return '';const s=runStars(),ep=st.epilogue||{};
- return `<section class='px p-4 mt-4 mb-6 text-center' style='background:var(--card);--b:#38bdf8'><p class='font-bold text-lg mb-3' style='color:#38bdf8'>หายดีแล้ว!</p><div class='font-bold mb-3'>🩹 ${st.hero.name}</div><div class='flex gap-[3px] mb-3' style='outline:3px solid #475569;padding:3px'>${bar(100,'#38bdf8')}</div><div class='text-3xl mb-3'>${starRow(s)}</div><p class='text-sm leading-relaxed'>${ep[s]||''}</p></section>`}
+ return `<section class='px p-4 mb-5 text-center' style='background:linear-gradient(180deg,#0c4a6e 0%,#1E293B 75%);--b:#38bdf8'><p class='font-bold text-xl' style='color:#7dd3fc'>หายดีแล้ว!</p><div class='font-bold mt-1 mb-3'>🩹 ${st.hero.name}</div><div class='flex gap-[2px]' style='outline:2px solid #334155;padding:2px'>${bar(100,'#38bdf8')}</div><div class='text-[12px] text-slate-400 mt-1 mb-3 text-right'>ฟื้นตัว 100%</div><div class='text-4xl mb-3'>${starRow(s)}</div><p class='text-sm leading-relaxed'>${ep[s]||''}</p></section>`}
 const cprCase=()=>{for(let l=0;l<CASES.length;l++)for(const c of CASES[l])if(c.kind==='cpr'&&playable(c))return{lv:l,c};return null};
 function practiceCPR(){const x=cprCase();if(!x)return;S.story=null;G={list:[x],i:0,vit:100,risk:0,score:0,res:[],used:0,practice:true,title:'🫀 ฝึกปั๊มหัวใจ',t0run:Date.now()};initCase();go('gameplay',{level:x.lv});startTimer()}
 // ปุ่ม ✕ ระหว่างเล่น: ถามก่อนออก (ไม่ทับการ์ดอื่นที่เปิดอยู่)
@@ -361,8 +414,9 @@ function quitNo(){$('mod').innerHTML='';[G.lock,G.paused]=S.qs||[false,false];if
 // โหมดบูธ (?booth=1): เครื่องเดียวหลายคน กดเพื่อเริ่มผู้เล่นใหม่ (เคสสอน + แบบทดสอบก่อนเล่นกลับมา)
 function newPlayer(){ls.set('seen',{});ls.set('tests',{});S.test={};S.skipPre=/[?&]demo=1\b/.test(location.search)?1:0;S.story=null;S.postDone=0;Q={};unmountMG();G={};em('new_player',{});go('menu')}
 function ctl(){try{const t=typeof CCT!=='undefined'?CCT:window.CCT;if(!t||!t.consentLine)return '';return typeof t.consentLine==='function'?t.consentLine():String(t.consentLine)}catch(e){return ''}}
-function quick(){const sos=!!SCREENS.sos,cpr=!!cprCase();if(!sos&&!cpr)return '';
- return `<div class='grid ${sos&&cpr?'grid-cols-2':'grid-cols-1'} gap-3 mb-6'>${sos?`<button data-sos class='px pbtn py-3 px-2 text-sm font-bold text-white' style='background:var(--red);min-height:52px'>🆘 เหตุฉุกเฉินจริง</button>`:''}${cpr?`<button data-cpr class='px pbtn py-3 px-2 text-sm font-bold text-slate-900' style='background:#38bdf8;min-height:52px'>🫀 ฝึกปั๊มหัวใจ</button>`:''}</div>`}
+// สีประจำด่าน + คำอธิบายความยาก
+const LVC=['#fbbf24','#38bdf8','#fb923c'],DTX={easy:'มีตัวช่วยบอกทาง · เวลาเยอะ',med:'ไม่มีตัวช่วย · เวลาปานกลาง',hard:'ไม่มีตัวช่วย · เวลาน้อย'};
+const W='width:calc(100% - 8px)';
 
 /* ---- State Management ---- */
 const S={screen:'menu',diff:'easy',level:null};
@@ -372,34 +426,26 @@ function go(screen,patch={}){if(screen!=='gameplay')clearInterval(S.tm);Object.a
 const SCREENS={menu:vMenu,gameplay:gpView,summary:sumView,quiz:qzView,story:storyView};
 function render(){clearInterval(S.anim);killGhost();const fl=$('fl');if(fl)fl.remove();unmountMG();let h;
  try{h=(SCREENS[S.screen]||SCREENS.menu)()}catch(e){console.warn('screen '+S.screen,e);S.screen='menu';h=vMenu()}
- $('app').innerHTML=h;bind();gbind();window.scrollTo(0,0);em('rendered',{name:S.screen})}
+ const ap=$('app');ap.className='mx-auto px-4 pt-4 pb-10 '+(S.screen==='menu'?'max-w-md sm:max-w-3xl':'max-w-md');ap.innerHTML=h;bind();gbind();window.scrollTo(0,0);em('rendered',{name:S.screen})}
 
-function vMenu(){
- return `<header class="text-center pt-4 pb-5">
- <div class="px mx-auto" style="max-width:288px;--b:#0D9488">${PixelArtScene({sceneType:'nurse_avatar'})}</div>
- <h1 class="pf text-2xl mt-4 leading-snug">Crisis<span style="color:var(--red)">Care</span> <span style="color:var(--amb)">2D</span></h1>
- <svg viewBox="0 0 260 56" class="w-64 mx-auto mt-2" fill="none"><path d="${ECG}" stroke="#064e3b" stroke-width="4" stroke-linejoin="miter"/><path d="${ECG}" class="ecg" stroke="#10B981" stroke-width="4" stroke-linejoin="miter"/></svg>
- <p class='text-slate-400 text-sm mt-1'>เกมจำลองสถานการณ์ปฐมพยาบาลฉุกเฉิน</p><div class='text-xs mt-3' style='color:var(--amb)'>${bestLine()}</div><button data-help class='px pbtn mt-4 px-4 py-2 text-sm text-slate-900' style='background:var(--amb);min-height:48px'>❓ วิธีเล่น</button>${booth()?`<button data-np class='px pbtn mt-4 ml-3 px-4 py-2 text-sm text-white' style='background:#475569;min-height:48px'>👤 ผู้เล่นใหม่</button>`:''}</header>
- ${quick()}
- <section class="px p-3 mb-6" style="background:var(--card)">
- <p class="font-bold text-sm mb-3 text-slate-300">เลือกความยาก</p>
- <div class="grid grid-cols-3 gap-3">${Object.entries(DIFF).map(([k,[l,n,t,c]])=>{const on=S.diff==k;
- return `<button data-d="${k}" class="px pbtn p-2 text-center text-sm" style="background:${on?c:'#334155'};color:${on?'#020617':'#e2e8f0'}">
- <div class="font-bold">${on?'▶ ':''}${l}</div><div class="text-[12px] ${on?'':'text-slate-400'} leading-tight mt-1">${n} เคส / ${t} วิ</div></button>`}).join('')}</div></section>
- <p class="font-bold text-sm mb-4 text-slate-300">เลือกด่านภัยพิบัติ</p>
- ${LV.map((L,i)=>{const sts=storiesFor(i);return `<section class="px p-3 mb-6 flex flex-wrap items-center gap-3" style="background:var(--card)">
- <div class="px flex-none" style="width:calc(100% - 8px);--b:#020617">${PixelArtScene({sceneType:SC[i]})}</div>
- <div class="flex-1 min-w-0"><div class="font-bold text-[12px] text-slate-400">ด่าน ${i+1}</div><div class="font-bold leading-tight my-1">${L.n}</div><div class="pf text-[8px]" style="color:var(--amb)">${L.en}</div>${sts.map(st=>`<div class="text-[12px] mt-2 leading-snug" style="color:#7dd3fc">📖 ${st.title}</div>`).join('')}</div>
- <button data-l="${i}" class="px pbtn px-3 py-3 text-sm text-white flex-none" style="background:var(--red);min-height:48px">เริ่มภารกิจ</button></section>`}).join('')}
- <p class="text-center text-xs text-slate-500">สายด่วนการแพทย์ฉุกเฉิน <span class="pf" style="color:var(--red)">1669</span></p>${ctl()}`}
-
-function vGameplay(){const L=LV[S.level],[dl,n,t]=DIFF[S.diff];
- return `<section class="px p-4 mt-6 text-center" style="background:var(--card)"><p class="pf text-[10px]" style="color:var(--grn)">GAMEPLAY</p>
- <div class="px my-4" style="--b:#020617">${PixelArtScene({sceneType:SC[S.level]})}</div><h2 class="font-bold text-lg">${L.n}</h2>
- <p class="text-sm text-slate-400 mt-1">ระดับ${dl} · ${n} เคส · ${t} วินาที/เคส</p>
- <p class="pf text-[9px] mt-5 leading-relaxed blinkp" style="color:var(--amb)">เตรียมเชื่อมระบบเล่นในบล็อคที่ 3...</p></section>
- <button data-m class="px pbtn w-full mt-6 py-3 text-white" style="background:#475569">กลับสู่หน้าเมนูหลัก</button>`}
-function vSummary(){return `<section class="px p-4 mt-6 text-center" style="background:var(--card)"><p class="pf text-[10px]">SUMMARY</p><p class="text-sm text-slate-400 mt-3">รอบล็อคถัดไป</p></section><button data-m class="px pbtn w-full mt-6 py-3 text-white" style="background:#475569">กลับสู่หน้าเมนูหลัก</button>`}
+function vMenu(){const sos=!!SCREENS.sos,cpr=!!cprCase();
+ return `<header class='flex items-center gap-3 pb-4'>
+ <div class='flex-none' aria-hidden='true'>${ico('logo',3)}</div>
+ <div class='flex-1 min-w-0'><h1 class='pf text-[13px] sm:text-lg leading-tight'>Crisis<span style='color:var(--red)'>Care</span> <span style='color:var(--amb)'>2D</span></h1><p class='text-[12px] sm:text-sm text-slate-400 mt-1 leading-tight'>เกมฝึกปฐมพยาบาลในภัยพิบัติ</p></div>
+ ${booth()?`<button data-np aria-label='ผู้เล่นคนใหม่' title='ผู้เล่นคนใหม่' class='px pbtn flex-none text-lg' style='background:#475569;width:44px;height:44px'>👤</button>`:''}
+ <button data-help aria-label='วิธีเล่น' title='วิธีเล่น' class='px pbtn flex-none pf text-sm text-slate-900' style='background:var(--amb);width:44px;height:44px'>?</button></header>
+ ${sos?`<button data-sos class='px pbtn flex items-center gap-3 px-3 mb-5 text-left text-white' style='background:var(--red);--b:#881337;min-height:58px;${W}'><span class='flex-none'>${ico('sos',2)}</span><span class='flex-1 min-w-0'><span class='block font-bold text-[15px] leading-tight'>เกิดเหตุจริงตอนนี้?</span><span class='block text-[12px] leading-tight mt-[2px]' style='color:#ffe4e6'>โทร 1669 และดูวิธีช่วยทีละขั้น</span></span><span class='pf text-xs flex-none'>▶</span></button>`:''}
+ <div class='flex items-end gap-1 mb-5'><div class='flex-none' aria-hidden='true'>${nurseHead()}</div><div class='bub flex-1 min-w-0'><p class='font-bold text-[14px] leading-snug'>สวัสดี! มาฝึกช่วยชีวิตกัน ฉันจะคอยบอกทางระหว่างเล่น</p><p class='text-[12px] leading-snug mt-1' style='color:#92400e'>${bestLine()}</p></div></div>
+ <div class='flex items-baseline justify-between gap-2'><p class='hs'>ความยาก</p><p class='text-[12px] text-slate-400 mx-1 mb-[10px] text-right'>${DTX[S.diff]||''}</p></div>
+ <div class='px seg mb-6' style='--b:#334155'>${Object.entries(DIFF).map(([k,[l,,,c]])=>`<button data-d='${k}' aria-pressed='${S.diff==k}' style='${S.diff==k?'background:'+c:''}'>${l}</button>`).join('')}</div>
+ <p class='hs'>เลือกภัยพิบัติ <span class='font-normal text-slate-500'>· จากเหตุการณ์จริงในไทย</span></p>
+ <div class='grid gap-4 sm:grid-cols-3 mb-6'>${LV.map((L,i)=>{const sts=storiesFor(i),c=LVC[i];
+ return `<button data-l='${i}' class='px pbtn flex sm:flex-col items-center sm:items-stretch gap-3 p-3 text-left' style='--b:${c};background:linear-gradient(100deg,${L.bg} 0%,#1E293B 80%);${W}'>
+ <span class='flex-none flex items-center justify-center sm:hidden' style='width:64px;height:64px;background:#0b1220'>${ico(['quake','flood','fire'][i])}</span><span class='hidden sm:block' style='background:#020617'>${PixelArtScene({sceneType:SC[i]})}</span>
+ <span class='flex-1 min-w-0 block'><span class='block text-[12px] font-bold' style='color:${c}'>ด่าน ${i+1} · ${L.en}</span><span class='block font-bold text-[15px] leading-snug text-white mt-[2px]'>${L.n}</span>${sts.length?`<span class='block text-[12px] text-slate-300 mt-1 leading-snug'>📖 ${sts.map(s=>s.hero.name).join(' / ')} · ${sts.length>1?sts.length+' เรื่องให้เลือก':sts[0].title}</span>`:''}</span>
+ <span class='flex-none pf text-xs sm:hidden' style='color:${c}'>▶</span></button>`}).join('')}</div>
+ ${cpr?`<p class='hs'>ฝึกทักษะ</p><button data-cpr class='px pbtn flex items-center gap-3 p-3 mb-6 text-left' style='background:linear-gradient(100deg,#0c4a6e 0%,#1E293B 80%);--b:#38bdf8;${W}'><span class='flex-none flex items-center justify-center' style='width:64px;height:64px;background:#0b1220'>${ico('cpr')}</span><span class='flex-1 min-w-0'><span class='block font-bold text-[15px] text-white leading-snug'>ฝึกปั๊มหัวใจ (CPR)</span><span class='block text-[12px] text-slate-300 leading-snug mt-[2px]'>กดตามจังหวะ 100-120 ครั้งต่อนาที</span></span><span class='flex-none pf text-xs' style='color:#38bdf8'>▶</span></button>`:''}
+ <p class='text-center text-[12px] text-slate-500'>สายด่วนการแพทย์ฉุกเฉิน <span class='pf' style='color:var(--red)'>1669</span></p>${ctl()}`}
 
 function bind(){
  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{S.diff=b.dataset.d;render()});
@@ -424,6 +470,7 @@ function boot(){const p=new URLSearchParams(location.search);
  if(location.protocol==='https:'||p.has('sw')){/* ?sw=1 ทดสอบออฟไลน์บน localhost */const reg=()=>sw.register('sw.js').catch(e=>console.warn('sw',e));document.readyState==='complete'?reg():addEventListener('load',reg)}}
 </script>
 <script src="js/config.js"></script>
+<script src="js/art.js"></script>
 <script src="js/cases-flood.js"></script>
 <script src="js/stories.js"></script>
 <script src="js/cpr.js"></script>

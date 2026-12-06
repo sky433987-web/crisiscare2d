@@ -1,6 +1,6 @@
 // CrisisCare 2D service worker.
 // main bumps VERSION on every release so that clients pick up the new precache.
-const VERSION = 'v2.1.0'; // keep in step with VERSION in index.html
+const VERSION = 'v2.2.0'; // keep in step with VERSION in index.html
 const CACHE = 'cc2d-' + VERSION;
 
 const PRECACHE_PATHS = [
@@ -8,6 +8,7 @@ const PRECACHE_PATHS = [
   './index.html',
   './manifest.webmanifest',
   './js/config.js',
+  './js/art.js',
   './js/cases-flood.js',
   './js/stories.js',
   './js/cpr.js',

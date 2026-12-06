@@ -6,6 +6,7 @@ Only the main session edits `index.html`. Each module is a plain classic script 
 
 ```html
 <script src="js/config.js"></script>
+<script src="js/art.js"></script>
 <script src="js/cases-flood.js"></script>
 <script src="js/stories.js"></script>
 <script src="js/cpr.js"></script>
