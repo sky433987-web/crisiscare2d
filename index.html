@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8"><title>CrisisCare 2D</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F172A"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <style>
@@ -16,19 +17,30 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rep
 .pbtn{--b:var(--ink);cursor:pointer;font-weight:700;transition:transform .08s;position:relative}
 .pbtn:hover{filter:brightness(1.15)}
 @media (hover:none){.pbtn:hover{filter:none}}
-@media (prefers-reduced-motion:reduce){.ecg,.bob,.blinkp{animation:none}}
+@media (prefers-reduced-motion:reduce){.ecg,.bob,.blinkp,.glow,.wig,.shake{animation:none}}
 .pbtn:active{transform:translateY(4px);box-shadow:0 -4px 0 0 var(--b),0 4px 0 0 var(--b),-4px 0 0 0 var(--b),4px 0 0 0 var(--b)}
 .ecg{stroke-dasharray:320;animation:ecg 2.4s steps(16) infinite}
 @keyframes ecg{from{stroke-dashoffset:320}to{stroke-dashoffset:-320}}
 .bob{animation:bob 1s steps(2) infinite}@keyframes bob{50%{transform:translateY(-4px)}}
 .blinkp{animation:bk 1s steps(2) infinite}@keyframes bk{50%{opacity:.2}}
+/* ระบบลากของ (Drag & Treat) */
+.it{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.it.glow{outline:3px solid #F59E0B;outline-offset:4px;animation:gl .6s steps(2) infinite}@keyframes gl{50%{outline-color:transparent}}
+.it.sel{outline:3px solid #10B981;outline-offset:4px}
+.it.used{opacity:.25;filter:grayscale(1);pointer-events:none}
+.wig{animation:wig .2s steps(2) 3}@keyframes wig{50%{transform:rotate(-8deg)}}
+.shake{animation:shk .35s steps(4)}@keyframes shk{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
 </style></head>
 <body><div id="app" class="max-w-md mx-auto p-4 pb-10"></div>
 <script>
+const VERSION='2.1.0';
+// ---- จุดเชื่อมโมดูล (ดู docs/CONTRACT.md) ----
+const CC={h:{},on(e,f){(this.h[e]=this.h[e]||[]).push(f)},emit(e,d){(this.h[e]||[]).forEach(f=>{try{f(d||{})}catch(_){console.warn('CC '+e,_)}})}};
+const MINIGAMES={},STORIES=[];
 const $=id=>document.getElementById(id);
 const PAL={w:'#f8fafc',r:'#E11D48',R:'#9f1239',g:'#94a3b8',d:'#475569',k:'#1e293b',y:'#fde047',o:'#fb923c',b:'#38bdf8',c:'#0369a1',t:'#14b8a6'};
-function sprite(rows,s=6){const h=rows.length,w=rows[0].length;let r='';
- rows.forEach((row,y)=>[...row].forEach((ch,x)=>{if(PAL[ch])r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${PAL[ch]}"/>`}));
+function sprite(rows,s=6,pal=PAL){const h=rows.length,w=rows[0].length;let r='';
+ rows.forEach((row,y)=>[...row].forEach((ch,x)=>{if(pal[ch])r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[ch]}"/>`}));
  return `<svg viewBox="0 0 ${w} ${h}" width="${w*s}" height="${h*s}" shape-rendering="crispEdges">${r}</svg>`}
 const ART={
 logo:['..wwwww..','..wrrrw..','wwwrrrwww','wrrrrrrrw','wrrrrrrrw','wrrrrrrrw','wwwrrrwww','..wrrrw..','..wwwww..'],
@@ -41,7 +53,7 @@ const GW=48,GH=32;
 const NP={k:'#0b1220',w:'#f8fafc',r:'#E11D48',h:'#7c3f1d',s:'#fcd9b6',S:'#e8b48a',p:'#fb7185',t:'#0D9488',T:'#0f766e'};
 const NURSE=['...kkkkkkkk...','...kwwrrwwk...','...kwrrrrwk...','...kwwrrwwk...','..khhhhhhhhk..','.khhsssssshhk.','.khsskssksshk.','.khspsssspshk.','..ksssrrsssk..','...kSSSSSSk...','..kttwwwwttk..','.kttttwwttttk.','.kttttttttttk.','.kttttttttttk.','.kTTTTTTTTTTk.','..kTTTTTTTTk..','..ktttkktttk..','..ktttkktttk..','..kssskksssk..','..kwwwkkwwwk..','..kkkkkkkkkk..'];
 function PixelArtScene({sceneType}){return `<div class="w-full flex justify-center"><canvas data-scene="${sceneType}" width="48" height="32" class="block"></canvas></div>`}
-function fitScenes(){document.querySelectorAll('canvas[data-scene]').forEach(cv=>{const k=Math.max(1,Math.floor(cv.parentElement.clientWidth/GW));cv.style.width=GW*k+'px';cv.style.height=GH*k+'px'})}
+function fitScenes(){document.querySelectorAll('canvas[data-scene],canvas[data-fit]').forEach(cv=>{const k=Math.max(1,Math.floor(cv.parentElement.clientWidth/GW));cv.style.width=GW*k+'px';cv.style.height=GH*k+'px'})}
 function paintScenes(){document.querySelectorAll('canvas[data-scene]').forEach(cv=>{const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,GW,GH);const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)},P=(x,y,col)=>R(x,y,1,1,col);const spr=(x,y,rows)=>rows.forEach((row,j)=>[...row].forEach((ch,i)=>{if(NP[ch])P(x+i,y+j,NP[ch])}));SCENES[cv.dataset.scene](R,P,spr)});fitScenes()}
 function head(R,x,y,hair){R(x+1,y,4,1,'#0b1220');R(x+1,y+5,4,1,'#0b1220');R(x,y+1,1,4,'#0b1220');R(x+5,y+1,1,4,'#0b1220');R(x+1,y+1,4,4,'#fcd9b6');R(x+1,y+1,4,1,hair);R(x+2,y+3,1,1,'#0b1220');R(x+4,y+3,1,1,'#0b1220')}
 function kneel(R,spr,ox){spr(ox,6,NURSE.slice(0,15));R(ox+3,21,10,3,'#0D9488');R(ox+3,23,10,1,'#0f766e');R(ox+10,24,3,1,'#0D9488');R(ox+10,25,5,2,'#f8fafc');R(ox+1,24,4,2,'#0D9488');R(ox-1,25,3,2,'#f8fafc')}
@@ -55,94 +67,331 @@ wildfire(R,P,spr){R(0,0,48,8,'#7c2d12');R(0,8,48,8,'#9a3412');R(0,16,48,10,'#c24
 };
 addEventListener('resize',fitScenes);addEventListener('orientationchange',()=>setTimeout(fitScenes,250));document.fonts&&document.fonts.ready.then(fitScenes);
 const CASES=[[
-{s:'แผลฉีกขาดลึกที่แขน เลือดออกมากจากเศษปูนหล่นทับ ผู้ป่วยหน้าซีด ชีพจรเร็ว เริ่มมีอาการช็อก',o:[['ใช้ผ้าสะอาดกดห้ามเลือดโดยตรงที่แผล',1],['ให้ผู้ป่วยดื่มน้ำมากๆ',0,'ผู้บาดเจ็บรุนแรงอาจต้องผ่าตัด การให้ดื่มน้ำเสี่ยงสำลักและไม่ช่วยห้ามเลือด ทำให้เสียเวลาสำคัญ'],['ดึงเศษปูนที่ปักลึกออกทันที',0,'วัตถุที่ปักอยู่อาจอุดหลอดเลือดไว้ ดึงออกจะทำให้เลือดทะลักและช็อกรุนแรงขึ้น']],st:['โทร 1669 ขอความช่วยเหลือ','ใช้ผ้าสะอาดกดแผลโดยตรงและแน่น','ยกแขนสูงกว่าหัวใจหากไม่มีกระดูกหัก','พันผ้าทับ ห้ามเปิดดู ห่มผ้าและเฝ้าสังเกตอาการช็อก'],tip:'แรงกดโดยตรงคือวิธีห้ามเลือดที่ดีที่สุด ถ้าผ้าโชกเลือดให้วางผ้าทับเพิ่ม'},
-{s:'สงสัยกระดูกขาหักผิดรูป บวมช้ำ ปวดมาก ขยับขาไม่ได้',o:[['ดามขาให้อยู่นิ่งและรอทีมกู้ภัย',1],['ดึงจัดกระดูกให้เข้าที่เอง',0,'การดึงอาจทำให้เส้นเลือดและเส้นประสาทฉีกขาด ปลายกระดูกทิ่มแทงเนื้อเยื่อ เจ็บและเสียเลือดเพิ่ม'],['พยุงให้ลองเดิน',0,'การลงน้ำหนักทำให้กระดูกเคลื่อนมากขึ้น เกิดบาดแผลภายในและช็อกจากความเจ็บปวด']],st:['โทร 1669 และแจ้งว่าสงสัยกระดูกหัก','ห้ามขยับหรือดัดขา ให้ผู้ป่วยนอนนิ่ง','ดามด้วยวัสดุแข็งให้คลุมข้อบนและล่างรอยหัก','ห่มผ้าให้อบอุ่น เฝ้าดูสีผิวและความรู้สึกปลายเท้า'],tip:'หลัก ดามให้นิ่ง ไม่จัดกระดูก ใช้ไม้กระดานหรือหนังสือพิมพ์พับหนาเป็นเฝือกชั่วคราวได้'},
-{s:'ช่วยออกจากซากอาคารแล้ว ผู้ป่วยหมดสติ เรียกไม่ตอบสนอง และไม่หายใจ',o:[['จับนั่งพิงกำแพงแล้วให้ดมยาดม',0,'ผู้ป่วยหยุดหายใจ สมองขาดออกซิเจนภายใน 4-6 นาที ยาดมช่วยไม่ได้และเสียเวลาทอง'],['ตบหน้าแรงๆ ให้ตื่น',0,'การตบไม่ฟื้นการหายใจ อาจทำให้บาดเจ็บที่ศีรษะหรือคอเพิ่ม และเสียเวลา'],['โทร 1669 และเริ่มทำ CPR กดหน้าอกทันที',1]],st:['ตรวจการตอบสนองและการหายใจไม่เกิน 10 วินาที','โทร 1669 และขอเครื่อง AED','วางส้นมือกลางอก กดลึก 5-6 ซม. 100-120 ครั้งต่อนาที','กดต่อเนื่องจนทีมกู้ภัยมาถึงหรือผู้ป่วยฟื้น'],tip:'ภาวะหัวใจหยุดเต้นต้องกดหน้าอกทันที ทุกนาทีที่ล่าช้าโอกาสรอดลดลงมาก'}],[
-{s:'ผู้ประสบภัยจมน้ำ หมดสติแต่ยังหายใจอยู่ ชีพจรสม่ำเสมอ',o:[['อุ้มพาดบ่าและกระทุ้งท้องเอาน้ำออก',0,'เสี่ยงทำให้อาเจียนและสำลักเข้าปอด และไม่ได้เอาน้ำออกจากปอดจริง'],['จับนอนหงายราบกับพื้น',0,'ผู้หมดสติอาจลิ้นตกอุดทางเดินหายใจ หรืออาเจียนย้อนเข้าหลอดลม'],['จับนอนตะแคงกึ่งคว่ำในท่าพักฟื้น (Recovery Position)',1]],st:['โทร 1669 ทันที','ตรวจการหายใจอย่างต่อเนื่อง','จัดท่าตะแคงกึ่งคว่ำ เปิดทางเดินหายใจ ให้ปากต่ำสุด','ห่มผ้าให้อบอุ่น ถ้าหยุดหายใจให้ทำ CPR ทันที'],tip:'ท่าพักฟื้นป้องกันลิ้นตกและการสำลักในผู้ที่หมดสติแต่ยังหายใจ'},
-{s:'ตัวสั่นรุนแรง ปากเขียวคล้ำ ผิวเย็นซีด หลังแช่น้ำนาน (ภาวะตัวเย็นเกิน)',o:[['นำไปผิงไฟใกล้ๆ ทันที',0,'ความร้อนจัดทำให้เลือดเย็นไหลกลับหัวใจเร็ว เสี่ยงหัวใจเต้นผิดจังหวะ และผิวไหม้'],['ถอดเสื้อผ้าเปียกออกและห่มผ้าแห้ง',1],['ให้ดื่มแอลกอฮอล์แก้หนาว',0,'แอลกอฮอล์ขยายหลอดเลือดที่ผิว ทำให้สูญเสียความร้อนมากขึ้นและอุณหภูมิกายยิ่งต่ำ']],st:['โทร 1669 และพาเข้าที่แห้งไม่มีลม','ถอดเสื้อผ้าเปียกออกเบาๆ','ห่มผ้าแห้งหลายชั้น คลุมศีรษะ','ถ้ารู้สึกตัวดีให้จิบเครื่องดื่มอุ่นหวาน ห้ามแอลกอฮอล์'],tip:'ให้ความอบอุ่นอย่างค่อยเป็นค่อยไป เริ่มจากลำตัว ห้ามถูแขนขาแรงๆ'},
-{s:'แผลถลอกลึกจากการถูกกระแสน้ำพัดกระแทก มีเศษดินทรายติดแผล',o:[['ใช้น้ำท่วมขังล้างแผล',0,'น้ำท่วมขังปนเปื้อนเชื้อโรคและสิ่งปฏิกูล เสี่ยงติดเชื้อรุนแรงและบาดทะยัก'],['พอกแผลด้วยแป้งหรือสมุนไพร',0,'ไม่ปลอดเชื้อ ทำให้แผลอักเสบและบดบังการประเมินอาการ'],['ล้างแผลด้วยน้ำสะอาดและปิดผ้าก๊อซปลอดเชื้อ',1]],st:['ล้างมือหรือสวมถุงมือ','ล้างแผลด้วยน้ำสะอาดไหลผ่านชะเศษสิ่งสกปรก','ปิดด้วยผ้าก๊อซปลอดเชื้อและพันให้พอดี','พบแพทย์เพื่อรับวัคซีนบาดทะยัก หรือปรึกษา 1669'],tip:'การล้างแผลให้สะอาดคือหัวใจของการป้องกันการติดเชื้อ ควรใช้น้ำดื่มหรือน้ำต้มสุก'}],[
-{s:'แผลไฟลวกพุพองระดับ 2 บริเวณแขน แดง เจ็บมาก มีถุงน้ำพอง',o:[['ทายาสีฟันหรือเนย',0,'สิ่งเหล่านี้กักเก็บความร้อน ทำให้แผลลึกขึ้นและเสี่ยงติดเชื้อ'],['เจาะถุงน้ำพองออก',0,'ถุงน้ำปกป้องผิวจากเชื้อโรค เจาะแล้วติดเชื้อง่ายและหายช้า'],['ราดด้วยน้ำสะอาดอุณหภูมิปกติ 10-20 นาที',1]],st:['ออกจากแหล่งความร้อน ถอดเครื่องประดับก่อนบวม','ราดน้ำสะอาดอุณหภูมิปกติ 10-20 นาที','ปิดคลุมด้วยผ้าสะอาดหรือพลาสติกใสแบบไม่รัด','โทร 1669 หรือไป รพ. หากแผลกว้างหรืออยู่ที่หน้า/มือ'],tip:'ใช้น้ำอุณหภูมิปกติ ไม่ใช้น้ำแข็งโดยตรงเพราะทำให้เนื้อเยื่อเสียหายเพิ่ม'},
-{s:'สำลักควันไฟ หายใจติดขัด ไอมีเขม่าดำ',o:[['ให้นอนราบและดื่มน้ำมากๆ',0,'นอนราบทำให้หายใจลำบากขึ้น การดื่มน้ำมากเสี่ยงสำลักและไม่แก้ปัญหาทางเดินหายใจ'],['ให้สูดดมควันต่อเพื่อปรับตัว',0,'ควันมีก๊าซพิษ เช่น คาร์บอนมอนอกไซด์ ยิ่งสูดยิ่งเป็นพิษถึงชีวิต'],['พาออกที่อากาศถ่ายเทและจัดท่านั่งเอนเล็กน้อย',1]],st:['พาออกจากพื้นที่ควันทันที','โทร 1669','จัดท่านั่งเอนตัวเล็กน้อยให้หายใจสะดวก','คลายเสื้อผ้า เฝ้าระวังการหยุดหายใจและเตรียมทำ CPR'],tip:'ผู้สำลักควันอาจมีทางเดินหายใจบวมตามมา ควรพบแพทย์แม้อาการดูดีขึ้น'},
-{s:'เสื้อผ้าติดไฟ ผู้ป่วยกำลังวิ่งตื่นตระหนก',o:[['วิ่งหนีให้ลมช่วยพัดไฟดับ',0,'การวิ่งเพิ่มออกซิเจนให้เปลวไฟลุกไหม้รุนแรงขึ้น'],['ใช้มือเปล่าตบเปลวไฟแรงๆ',0,'มือจะไหม้ และไฟอาจลามมาติดผู้ช่วยเหลือ'],['สั่งให้หยุด นอนลง กลิ้งตัวกับพื้น (Stop, Drop, and Roll)',1]],st:['สั่งให้หยุดวิ่งทันที','ให้ล้มตัวลงนอนกับพื้น ปิดหน้าด้วยมือ','กลิ้งตัวไปมา หรือใช้ผ้าห่มหนาคลุมดับไฟ','ราดน้ำที่แผลและโทร 1669'],tip:'จำง่ายๆ หยุด-ล้ม-กลิ้ง เพื่อตัดออกซิเจนที่ทำให้ไฟลุกไหม้'}]];
+// TODO-VERIFY: เหตุผลของหลอก น้ำ/แอลกอฮอล์ และ "กันโรคติดต่อทางเลือด" ไม่มีในเอกสารวิจัย · ผ้าโชกเลือด: วางทับเพิ่ม (ARC ~) กับเปลี่ยนผ้า (BRC ✔) แหล่งไม่ตรงกัน
+{id:'q_bleed',kind:'drag',art:'bleed',who:'ลุงสมชาย',s:'ลุงสมชาย 52 ปี ถูกเศษปูนปักต้นขา เลือดออกมาก หน้าซีด',
+ zones:{hands:[5,23,18,9],wound:[24,8,11,13],torso:[10,11,14,12],body:[2,8,46,24]},
+ steps:[{item:'gloves',zone:'hands',coach:'เลือดออกเยอะ! ก่อนแตะเลือด ลาก<b>ถุงมือ</b>มาใส่มือคุณก่อน',early:'ใส่ถุงมือก่อนแตะเลือด กันโรคติดต่อทางเลือดทั้งคุณและผู้ป่วย',ok:'ใส่ถุงมือแล้ว'},
+ {item:'gauze',zone:'wound',hold:4,coach:'ลาก<b>ผ้าก๊อซ</b>ไปวางรอบเศษปูนที่ต้นขา',holdCoach:'<b>กดค้าง</b>ที่แผลจนหลอดเต็ม กดรอบเศษปูน ห้ามดึงออก',real:'ชีวิตจริง: กดแน่นต่อเนื่องจนเลือดหยุดหรือทีมแพทย์มาถึง ห้ามยกผ้าออกดู',early:'ห้ามเลือดก่อน! ห่มผ้าตอนนี้ เลือดก็ยังไหลไม่หยุด',ok:'เลือดหยุดไหลแล้ว การกดแน่นต่อเนื่องรอบวัตถุที่ปักช่วยห้ามเลือดได้'},
+ {item:'blanket',zone:'torso',coach:'ลุงตัวเย็นและซีดลง จะ<b>กันช็อก</b>ด้วยอะไรดี?',ok:'ห่มผ้ากันช็อกแล้ว รอทีม 1669 มารับช่วงต่อ'}],
+ decoys:{pliers:'ดึงเศษปูนออก = เปิดทางให้เลือดทะลัก ปล่อยไว้ที่เดิมแล้วกดรอบๆ แทน',water:'คนเสียเลือดมากอาจต้องผ่าตัด ดื่มน้ำตอนนี้เสี่ยงสำลัก',alcohol:'แอลกอฮอล์ไม่ช่วยหยุดเลือด แถมทำลายเนื้อเยื่อรอบแผล'},
+ st:['โทร 1669 ขอความช่วยเหลือ','สวมถุงมือถ้ามี ใช้ผ้าสะอาดกดแน่นต่อเนื่อง ไม่มีวัตถุปักให้กดตรงแผล มีวัตถุปักให้กดรอบๆ','ห้ามดึงวัตถุที่ปักอยู่ออก ห้ามยกผ้าออกดู','ห่มผ้ากันช็อก เฝ้าดูอาการจนทีมแพทย์มาถึง'],
+ tip:'วัตถุที่ปักอยู่ช่วยอุดเส้นเลือดไว้ ให้กดรอบๆ แทนการดึงออก ถ้าผ้าโชกเลือดให้วางผ้าทับเพิ่ม'},
+// TODO-VERIFY: เอกสารวิจัยไม่มีหัวข้อกระดูกหัก ทั้งเคส (วิธีดาม เหตุผลความเสี่ยง) ต้องให้พยาบาลตรวจ
+{id:'q_frac',s:'สงสัยกระดูกขาหักผิดรูป บวมช้ำ ปวดมาก ขยับขาไม่ได้',o:[['ดามขาให้อยู่นิ่งและรอทีมกู้ภัย',1],['ดึงจัดกระดูกให้เข้าที่เอง',0,'การดึงอาจทำให้เส้นเลือดและเส้นประสาทฉีกขาด ปลายกระดูกทิ่มแทงเนื้อเยื่อ เจ็บและเสียเลือดเพิ่ม'],['พยุงให้ลองเดิน',0,'การลงน้ำหนักทำให้กระดูกเคลื่อนมากขึ้น เกิดบาดแผลภายในและช็อกจากความเจ็บปวด']],st:['โทร 1669 และแจ้งว่าสงสัยกระดูกหัก','ห้ามขยับหรือดัดขา ให้ผู้ป่วยนอนนิ่ง','ดามด้วยวัสดุแข็งให้คลุมข้อบนและล่างรอยหัก','ห่มผ้าให้อบอุ่น เฝ้าดูสีผิวและความรู้สึกปลายเท้า'],tip:'หลัก ดามให้นิ่ง ไม่จัดกระดูก ใช้ไม้กระดานหรือหนังสือพิมพ์พับหนาเป็นเฝือกชั่วคราวได้'},
+{id:'q_unresp',s:'ช่วยออกจากซากอาคารแล้ว ผู้ป่วยหมดสติ เรียกไม่ตอบสนอง และไม่หายใจ',o:[['จับนั่งพิงกำแพงแล้วให้ดมยาดม',0,'ผู้ป่วยหยุดหายใจ สมองจะขาดออกซิเจน ยาดมช่วยไม่ได้และเสียเวลาทอง'],['ตบหน้าแรงๆ ให้ตื่น',0,'การตบไม่ฟื้นการหายใจ อาจทำให้บาดเจ็บที่ศีรษะหรือคอเพิ่ม และเสียเวลา'],['โทร 1669 และเริ่มทำ CPR กดหน้าอกทันที',1]],st:['ตรวจการตอบสนองและการหายใจอย่างรวดเร็ว','โทร 1669 และขอเครื่อง AED','ผู้ใหญ่: วางส้นมือกลางอก กดลึก 5-6 ซม. 100-120 ครั้งต่อนาที (เด็ก/ทารก ทำตามคำแนะนำผู้รับสาย 1669)','กดต่อเนื่องจนทีมกู้ภัยมาถึง ผู้ป่วยหายใจปกติ หรือเครื่อง AED ให้หยุด'],tip:'ภาวะหัวใจหยุดเต้นต้องกดหน้าอกทันที ทุกนาทีที่ล่าช้าโอกาสรอดลดลงมาก'}],[
+// TODO-VERIFY: ข้อห้ามท่าตะแคงเมื่อบาดเจ็บหนัก/หายใจเฮือก (RCUK + B6) · จมน้ำเป่าปาก 5 ครั้ง (B2/B6 ✔) วิธีสำหรับคนไม่เคยฝึก (?)
+{id:'f_recov',s:'ช่วยขึ้นจากน้ำแล้ว หมดสติแต่ยังหายใจปกติ ไม่มีการบาดเจ็บหนัก',o:[['อุ้มพาดบ่าและกระทุ้งท้องเอาน้ำออก',0,'เสี่ยงทำให้อาเจียนและสำลักเข้าปอด และไม่ได้เอาน้ำออกจากปอดจริง'],['จับนอนหงายราบกับพื้น',0,'ผู้หมดสติอาจลิ้นตกอุดทางเดินหายใจ หรืออาเจียนย้อนเข้าหลอดลม'],['จับนอนตะแคงกึ่งคว่ำในท่าพักฟื้น (Recovery Position)',1]],st:['โทร 1669 ทันที','ถ้าสงสัยบาดเจ็บที่คอหรือหลัง หรือหายใจเฮือก อย่าพลิกตัว ประคองศีรษะ คอ ลำตัวให้ตรง','ถ้าหายใจปกติและไม่บาดเจ็บหนัก จัดท่านอนตะแคงกึ่งคว่ำ เฝ้าดูการหายใจตลอด','ห่มผ้าให้อบอุ่น ถ้าหยุดหายใจ เป่าปาก 5 ครั้งแล้วทำ CPR (ไม่เคยฝึกเป่าปาก ให้กดหน้าอกต่อเนื่อง)'],tip:'ท่าพักฟื้นช่วยกันลิ้นตกและการสำลักในผู้ที่หมดสติแต่หายใจปกติ ใช้เมื่อไม่สงสัยบาดเจ็บหนักเท่านั้น'},
+// TODO-VERIFY: เหตุผลเรื่องแอลกอฮอล์ (ขยายหลอดเลือด) และ "เริ่มจากลำตัว" ไม่มีในเอกสารวิจัย (NHS ระบุแค่ห้ามให้ความร้อนโดยตรง ห้ามถู)
+{id:'f_hypo',s:'ตัวสั่นรุนแรง ปากเขียวคล้ำ ผิวเย็นซีด หลังแช่น้ำนาน (ภาวะตัวเย็นเกิน)',o:[['นำไปผิงไฟใกล้ๆ ทันที',0,'แนวทางการแพทย์ห้ามให้ความร้อนโดยตรง เช่น ผิงไฟหรือกระเป๋าน้ำร้อนแนบผิว ให้อบอุ่นด้วยผ้าห่มแห้งแทน'],['ถอดเสื้อผ้าเปียกออกและห่มผ้าแห้ง',1],['ให้ดื่มแอลกอฮอล์แก้หนาว',0,'แอลกอฮอล์ขยายหลอดเลือดที่ผิว ทำให้สูญเสียความร้อนมากขึ้นและอุณหภูมิกายยิ่งต่ำ']],st:['โทร 1669 และพาเข้าที่แห้งไม่มีลม','ถอดเสื้อผ้าเปียกออกเบาๆ','ห่มผ้าแห้งหลายชั้น คลุมศีรษะ','ถ้ารู้สึกตัวดีให้จิบเครื่องดื่มอุ่นหวาน ห้ามแอลกอฮอล์'],tip:'ให้ความอบอุ่นอย่างค่อยเป็นค่อยไป เริ่มจากลำตัว ห้ามถูแขนขาแรงๆ'},
+// TODO-VERIFY: เอกสารวิจัยไม่มีหัวข้อดูแลแผลถลอกและวัคซีนบาดทะยัก ทั้งเคสเป็นความรู้ทั่วไป ต้องให้พยาบาลตรวจ
+{id:'f_abr',s:'แผลถลอกลึกจากการถูกกระแสน้ำพัดกระแทก มีเศษดินทรายติดแผล',o:[['ใช้น้ำท่วมขังล้างแผล',0,'น้ำท่วมขังปนเปื้อนเชื้อโรคและสิ่งปฏิกูล เสี่ยงติดเชื้อรุนแรงและบาดทะยัก'],['พอกแผลด้วยแป้งหรือสมุนไพร',0,'ไม่ปลอดเชื้อ ทำให้แผลอักเสบและบดบังการประเมินอาการ'],['ล้างแผลด้วยน้ำสะอาดและปิดผ้าก๊อซปลอดเชื้อ',1]],st:['ล้างมือหรือสวมถุงมือ','ล้างแผลด้วยน้ำสะอาดไหลผ่านชะเศษสิ่งสกปรก','ปิดด้วยผ้าก๊อซปลอดเชื้อและพันให้พอดี','พบแพทย์เพื่อรับวัคซีนบาดทะยัก หรือปรึกษา 1669'],tip:'การล้างแผลให้สะอาดคือหัวใจของการป้องกันการติดเชื้อ ควรใช้น้ำดื่มหรือน้ำต้มสุก'}],[
+{id:'w_burn',s:'แผลไฟลวกพุพองระดับ 2 บริเวณแขน แดง เจ็บมาก มีถุงน้ำพอง',o:[['ทายาสีฟันหรือเนย',0,'สิ่งเหล่านี้กักเก็บความร้อน ทำให้แผลลึกขึ้นและเสี่ยงติดเชื้อ'],['เจาะถุงน้ำพองออก',0,'ถุงน้ำปกป้องผิวจากเชื้อโรค เจาะแล้วติดเชื้อง่ายและหายช้า'],['ราดน้ำสะอาดอุณหภูมิปกติไหลผ่านประมาณ 20 นาที',1]],st:['ออกจากแหล่งความร้อน ถอดเครื่องประดับและเสื้อผ้าใกล้แผลก่อนบวม ยกเว้นส่วนที่ติดแผล','ราดน้ำสะอาดอุณหภูมิปกติไหลผ่านประมาณ 20 นาที','คลุมหลวมๆ ด้วยฟิล์มถนอมอาหารหรือพลาสติกใส ไม่ใช้ผ้าหรือพลาสเตอร์ที่ติดแผล','โทร 1669 หรือไป รพ. ถ้าแผลกว้าง อยู่ที่หน้า ข้อต่อ อวัยวะเพศ หรือผู้ป่วยเป็นเด็ก'],tip:'ใช้น้ำอุณหภูมิปกติ ไม่ใช้น้ำแข็งโดยตรงเพราะทำให้เนื้อเยื่อเสียหายเพิ่ม'},
+// TODO-VERIFY: ท่านั่งเอนและเหตุผลเรื่อง CO/นอนราบ ไม่มีในเอกสารวิจัย (B6 มีแค่ออกจากควัน + ตะแคง/CPR)
+{id:'w_smoke',s:'สำลักควันไฟ หายใจติดขัด ไอมีเขม่าดำ',o:[['ให้นอนราบและดื่มน้ำมากๆ',0,'นอนราบทำให้หายใจลำบากขึ้น การดื่มน้ำมากเสี่ยงสำลักและไม่แก้ปัญหาทางเดินหายใจ'],['ให้สูดดมควันต่อเพื่อปรับตัว',0,'ควันมีก๊าซพิษ เช่น คาร์บอนมอนอกไซด์ ยิ่งสูดยิ่งเป็นพิษถึงชีวิต'],['พาออกที่อากาศถ่ายเทและจัดท่านั่งเอนเล็กน้อย',1]],st:['เมื่อปลอดภัย พาออกไปที่อากาศบริสุทธิ์ อย่าเข้าไปในควันเอง','โทร 1669','ให้นั่งพักในท่าที่หายใจสะดวก','ไม่รู้สึกตัวแต่หายใจ จัดท่านอนตะแคง ถ้าไม่หายใจ ทำ CPR'],tip:'ผู้สำลักควันอาจมีทางเดินหายใจบวมตามมา ควรพบแพทย์แม้อาการดูดีขึ้น'},
+// TODO-VERIFY: หยุด-ล้ม-กลิ้ง เอกสารวิจัยระบุ ? (B6) ทั้งเคสต้องยืนยันกับแหล่งไทย
+{id:'w_sdr',s:'เสื้อผ้าติดไฟ ผู้ป่วยกำลังวิ่งตื่นตระหนก',o:[['วิ่งหนีให้ลมช่วยพัดไฟดับ',0,'การวิ่งเพิ่มออกซิเจนให้เปลวไฟลุกไหม้รุนแรงขึ้น'],['ใช้มือเปล่าตบเปลวไฟแรงๆ',0,'มือจะไหม้ และไฟอาจลามมาติดผู้ช่วยเหลือ'],['สั่งให้หยุด นอนลง กลิ้งตัวกับพื้น (Stop, Drop, and Roll)',1]],st:['สั่งให้หยุดวิ่งทันที','ให้ล้มตัวลงนอนกับพื้น ปิดหน้าด้วยมือ','กลิ้งตัวไปมา หรือใช้ผ้าห่มหนาคลุมดับไฟ','เมื่อไฟดับ ราดน้ำสะอาดที่แผลประมาณ 20 นาที แล้วโทร 1669'],tip:'จำง่ายๆ หยุด-ล้ม-กลิ้ง เพื่อตัดออกซิเจนที่ทำให้ไฟลุกไหม้'}]];
+const caseById=id=>{for(const l of CASES)for(const c of l)if(c.id===id)return c;return null};
+const storyById=id=>STORIES.find(s=>s.id===id)||null;
+const em=(e,d)=>CC.emit(e,d);
 let G={};
 const ls={get(k){try{return JSON.parse(localStorage.getItem('cc2d_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('cc2d_'+k,JSON.stringify(v))}catch(e){}}};
-const getTest=()=>({...(ls.get('test')||{}),...(S.test||{})}),getBest=()=>({...(ls.get('best')||{}),...(S.best||{})});
+// ผลแบบทดสอบแยกตามเรื่อง (แต่ละเรื่องมีชุดคำถามของตัวเอง) 'base' = ชุดเดิม
+const tk=()=>S.story||'base';
+const getTest=()=>({...((ls.get('tests')||{})[tk()]||{}),...((S.test||{})[tk()]||{})}),getBest=()=>({...(ls.get('best')||{}),...(S.best||{})});
+function setTest(t){const a=ls.get('tests')||{};a[tk()]=t;ls.set('tests',a);S.test=S.test||{};S.test[tk()]=t}
 function showOv(h,b){closeOv();document.body.insertAdjacentHTML('beforeend',`<div id='ov' class='fixed inset-0 z-50 flex items-end justify-center p-3' style='background:#000b'><div class='px p-4 max-h-full overflow-y-auto' style='background:var(--card);width:calc(100% - 8px);max-width:420px;--b:${b||'#475569'}'>${h}</div></div>`)}
 function closeOv(){const o=$('ov');if(o)o.remove()}
-const BTN=(c,t,fn,col)=>`<button class='px pbtn w-full py-3 mb-4 ${col||'text-slate-900'}' style='background:${c};width:calc(100% - 8px)' onclick='${fn}'>${t}</button>`;
+const BTN=(c,t,fn,col)=>`<button class='px pbtn w-full py-3 mb-4 ${col||'text-slate-900'}' style='background:${c};width:calc(100% - 8px);min-height:48px' onclick='${fn}'>${t}</button>`;
 function bestLine(){const o=getBest()[S.diff];return o?`🏆 สถิติสูงสุด (${DIFF[S.diff][0]}): ${o.score} คะแนน · รอด ${o.pct}%`:'🏆 ยังไม่มีสถิติ ลองเล่นเลย!'}
 function menuBind(){document.querySelectorAll('[data-help]').forEach(b=>b.onclick=showHelp);document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>qzPick(+b.dataset.q))}
+// TODO-VERIFY: สถานะ 1669 / 191 (research B7) ให้ข้อความตรงกับหน้า SOS
 function showHelp(){showOv(`<h2 class='pf text-xs mb-3' style='color:var(--amb)'>วิธีเล่น</h2><div class='text-sm space-y-2 mb-4'><p>🎯 <b>เป้าหมาย:</b> เลือกวิธีปฐมพยาบาลที่ถูกต้องก่อนหมดเวลา</p><p>⏱ <b>นาฬิกา:</b> เวลาต่อเคส หมดเวลาถือว่าตอบผิด</p><p>❤ <b>สัญญาณชีพ:</b> ลดลงเมื่อตอบผิด ฟื้นเล็กน้อยเมื่อตอบถูก</p><p>⚠ <b>ความเสี่ยงภาวะแทรกซ้อน:</b> เพิ่มขึ้นเมื่อตอบผิด</p><p>⭐ <b>คะแนน:</b> ถูกตั้งแต่ครั้งแรก 100 + เวลาที่เหลือ x 5 ถูกหลังลองใหม่ 50</p><p>🩺 <b>อัตรารอดชีวิต:</b> ถูกครั้งแรกนับเต็ม ถูกหลังลองใหม่นับครึ่ง</p><p>📞 เหตุฉุกเฉินจริงโทร <b>1669</b> เกมนี้ใช้ฝึกความรู้เบื้องต้นเท่านั้น</p></div>`+BTN('var(--amb)','เข้าใจแล้ว','closeOv()'),'#F59E0B')}
 function gate(l){S.pendL=l;if(S.skipPre||getTest().pre!=null){startGame(l);return}showOv(`<h2 class='pf text-xs mb-3 leading-relaxed' style='color:var(--amb)'>แบบทดสอบก่อนเล่น</h2><p class='text-sm mb-4'>ตอบ 5 ข้อสั้นๆ (ไม่มีเฉลย) เพื่อเทียบว่าหลังเล่นความรู้เพิ่มขึ้นแค่ไหน ใช้เวลาไม่ถึง 1 นาที</p>`+BTN('var(--grn)','ทำแบบทดสอบก่อนเล่น','closeOv();startPre(S.pendL)')+BTN('#475569','ข้ามไปเล่นเลย','closeOv();S.skipPre=1;startGame(S.pendL)','text-white'),'#F59E0B')}
-const QZ=[{q:'เลือดออกมากจากแผลที่แขน ควรทำอะไรเป็นอันดับแรก?',o:[['ใช้ผ้าสะอาดกดแผลโดยตรง',1],['รอให้เลือดหยุดเอง',0],['ดึงสิ่งที่ปักอยู่ออกทันที',0]]},{q:'พบคนหมดสติและไม่หายใจ ควรทำอะไรทันที?',o:[['โทร 1669 และกดหน้าอก (CPR)',1],['ตบหน้าแรงๆ ให้ตื่น',0],['ให้ดื่มน้ำ',0]]},{q:'แผลไฟลวกพุพองที่แขน ควรทำอย่างไร?',o:[['ราดน้ำสะอาดอุณหภูมิปกติ 10-20 นาที',1],['ทายาสีฟันหรือเนย',0],['เจาะถุงน้ำพองออก',0]]},{q:'สงสัยกระดูกขาหักผิดรูป ควรทำอย่างไร?',o:[['ดามให้นิ่งแล้วรอทีมกู้ภัย',1],['ดึงจัดกระดูกให้เข้าที่',0],['พยุงให้ลองเดิน',0]]},{q:'เสื้อผ้าติดไฟและผู้ป่วยกำลังวิ่ง ควรทำอย่างไร?',o:[['สั่งให้หยุด นอนลง และกลิ้งตัว',1],['ให้วิ่งหนีเพื่อให้ลมดับไฟ',0],['ใช้มือเปล่าตบเปลวไฟ',0]]}];
+const QZ=[{q:'เลือดออกมากจากแผลที่แขน (ไม่มีวัตถุปัก) ควรทำอย่างไร?',o:[['ใช้ผ้าสะอาดกดแผลโดยตรง',1],['รอให้เลือดหยุดเอง',0],['เทแอลกอฮอล์ล้างแผลก่อน',0]]},{q:'พบคนหมดสติและไม่หายใจ ควรทำอะไรทันที?',o:[['โทรขอความช่วยเหลือและกดหน้าอก',1],['ตบหน้าแรงๆ ให้ฟื้นก่อน',0],['พยุงนั่งแล้วรอดูอาการ',0]]},{q:'แผลไฟลวกพุพองที่แขน ควรทำอย่างไร?',o:[['ราดน้ำสะอาดไหลผ่านนานๆ',1],['ทายาสีฟันหรือเนยให้ทั่ว',0],['เจาะถุงน้ำพองให้แห้ง',0]]},{q:'สงสัยกระดูกขาหักผิดรูป ควรทำอย่างไร?',o:[['ดามให้นิ่งแล้วรอทีมกู้ภัย',1],['ดึงจัดกระดูกให้เข้าที่',0],['พยุงให้ลองเดิน',0]]},{q:'เสื้อผ้าติดไฟและผู้ป่วยกำลังวิ่ง ควรทำอย่างไร?',o:[['สั่งให้หยุด นอนลง และกลิ้งตัว',1],['ให้วิ่งหนีเพื่อให้ลมดับไฟ',0],['ใช้มือเปล่าตบเปลวไฟ',0]]}];
 let Q={};
-const seg5=(v,c)=>{let h='';for(let i=0;i<5;i++)h+=`<i style='flex:1;height:22px;background:${i<v?c:'#0b1220'}'></i>`;return `<div class='flex gap-[3px]' style='outline:3px solid #475569;padding:3px'>${h}</div>`};
-function startPre(l){Q={kind:'pre',l,i:0,sc:0,opts:shuf(QZ[0].o)};go('quiz')}
-function startPost(){Q={kind:'post',i:0,sc:0,opts:shuf(QZ[0].o)};go('quiz')}
-function qzPick(i){if(!Q.opts||Q.done)return;if(Q.opts[i][1])Q.sc++;Q.i++;if(Q.i>=QZ.length){finishQuiz();return}Q.opts=shuf(QZ[Q.i].o);render()}
-function finishQuiz(){const t=getTest();t[Q.kind]=Q.sc;S.test=t;ls.set('test',t);if(Q.kind==='pre'){startGame(Q.l);return}S.postDone=1;Q.done=1;render()}
-function qzView(){if(Q.done){const t=getTest(),d=t.post-t.pre;return `<section class='px p-4 mt-4 mb-6 text-center' style='background:var(--card)'><p class='pf text-[10px] mb-4' style='color:var(--grn)'>ผลแบบทดสอบ</p><div class='text-sm mb-1 text-left'>ก่อนเล่น: <b>${t.pre}/5</b></div>${seg5(t.pre,'#F59E0B')}<div class='text-sm mt-4 mb-1 text-left'>หลังเล่น: <b>${t.post}/5</b></div>${seg5(t.post,'#10B981')}<p class='mt-4 font-bold'>${d>0?'ความรู้เพิ่มขึ้น '+d+' ข้อ 🎉':d==0?'คะแนนเท่าเดิม ลองฝึกเคสที่พลาดแล้วเล่นอีกครั้ง':'คะแนนลดลง '+(-d)+' ข้อ ลองทบทวนแล้วเล่นใหม่'}</p></section><button data-m class='px pbtn w-full py-3 text-white' style='background:var(--red);width:calc(100% - 8px)'>กลับสู่หน้าเมนูหลัก</button>`}
-return `<section class='px p-3 mt-4 mb-6' style='background:var(--card)'><div class='flex justify-between'><span class='pf text-[9px]' style='color:var(--amb)'>${Q.kind==='pre'?'แบบทดสอบก่อนเล่น':'แบบทดสอบหลังเล่น'}</span><span class='pf text-[9px]'>${Q.i+1}/${QZ.length}</span></div><div class='font-bold mt-3'>${QZ[Q.i].q}</div></section><div class='space-y-4'>${Q.opts.map((o,i)=>`<button data-q='${i}' class='px pbtn p-3 text-left flex gap-3 items-center' style='background:#334155;color:#e2e8f0;width:calc(100% - 8px)'><span class='pf text-[11px] flex-none' style='background:var(--amb);color:#020617;padding:8px 9px'>${'ABC'[i]}</span><span class='text-sm'>${o[0]}</span></button>`).join('')}</div>`}
+const seg5=(v,c,n=5)=>{let h='';for(let i=0;i<n;i++)h+=`<i style='flex:1;height:22px;background:${i<v?c:'#0b1220'}'></i>`;return `<div class='flex gap-[3px]' style='outline:3px solid #475569;padding:3px'>${h}</div>`};
+// ชุดคำถาม: ของเรื่องที่เล่นอยู่ ถ้าไม่มีใช้ชุดเดิม
+const QS=()=>{const s=storyById(Q.story);return s&&s.qz&&s.qz.length?s.qz:QZ};
+function startPre(l){Q={kind:'pre',l,story:S.story||null,i:0,sc:0};Q.opts=shuf(QS()[0].o);go('quiz')}
+function startPost(){Q={kind:'post',story:S.story||null,i:0,sc:0};Q.opts=shuf(QS()[0].o);go('quiz')}
+function qzPick(i){if(!Q.opts||Q.done)return;const qs=QS(),o=Q.opts[i];if(!o)return;if(o[1])Q.sc++;
+ em('quiz',{kind:Q.kind,story:Q.story,qid:Q.i,pick:qs[Q.i].o.indexOf(o),ok:!!o[1]});
+ Q.i++;if(Q.i>=qs.length){finishQuiz();return}Q.opts=shuf(qs[Q.i].o);render()}
+function finishQuiz(){const t=getTest(),n=QS().length;t[Q.kind]=Q.sc;t.n=n;setTest(t);em('quiz_done',{kind:Q.kind,story:Q.story,score:Q.sc,n});if(Q.kind==='pre'){startGame(Q.l);return}S.postDone=1;Q.done=1;render()}
+function qzView(){const qs=QS(),n=qs.length;if(Q.done){const t=getTest(),d=t.post-t.pre;return `<section class='px p-4 mt-4 mb-6 text-center' style='background:var(--card)'><p class='font-bold text-sm mb-4' style='color:var(--grn)'>ผลแบบทดสอบ</p><div class='text-sm mb-1 text-left'>ก่อนเล่น: <b>${t.pre}/${n}</b></div>${seg5(t.pre,'#F59E0B',n)}<div class='text-sm mt-4 mb-1 text-left'>หลังเล่น: <b>${t.post}/${n}</b></div>${seg5(t.post,'#10B981',n)}<p class='mt-4 font-bold'>${d>0?'ความรู้เพิ่มขึ้น '+d+' ข้อ 🎉':d==0?'คะแนนเท่าเดิม ลองฝึกเคสที่พลาดแล้วเล่นอีกครั้ง':'คะแนนลดลง '+(-d)+' ข้อ ลองทบทวนแล้วเล่นใหม่'}</p></section><button data-m class='px pbtn w-full py-3 text-white' style='background:var(--red);width:calc(100% - 8px)'>กลับสู่หน้าเมนูหลัก</button>`}
+return `<section class='px p-3 mt-4 mb-6' style='background:var(--card)'><div class='flex justify-between'><span class='font-bold text-[12px]' style='color:var(--amb)'>${Q.kind==='pre'?'แบบทดสอบก่อนเล่น':'แบบทดสอบหลังเล่น'}</span><span class='pf text-[9px]'>${Q.i+1}/${n}</span></div><div class='font-bold mt-3'>${qs[Q.i].q}</div></section><div class='space-y-4'>${Q.opts.map((o,i)=>`<button data-q='${i}' class='px pbtn p-3 text-left flex gap-3 items-center' style='background:#334155;color:#e2e8f0;width:calc(100% - 8px)'><span class='pf text-[11px] flex-none' style='background:var(--amb);color:#020617;padding:8px 9px'>${'ABC'[i]}</span><span class='text-sm'>${o[0]}</span></button>`).join('')}</div>`}
 function finishGame(){const n=G.list.length;G.pct=Math.round(G.res.reduce((a,r)=>a+r.r,0)/n*100);if(G.practice)return;const b=getBest(),o=b[S.diff];G.newBest=!o||G.score>o.score;if(G.newBest){b[S.diff]={score:G.score,pct:G.pct};S.best=b;ls.set('best',b)}}
-function sumExtra(){const miss=G.res.filter(r=>r.r<1).length,o=getBest()[S.diff],t=getTest();let h=`<section class='px p-3 mb-5 text-sm text-center' style='background:var(--card);--b:#F59E0B'>${G.practice?'โหมดฝึกซ้ำ (ไม่บันทึกสถิติ)':G.newBest?'🏆 สถิติใหม่! '+G.score+' คะแนน':'🏆 สถิติสูงสุดของระดับนี้: '+(o?o.score:0)+' คะแนน (รอด '+(o?o.pct:0)+'%)'}</section>`;h+=BTN('var(--grn)','📤 แชร์ผล','shareResult()');if(miss)h+=BTN('var(--amb)','🔁 ฝึกเฉพาะเคสที่พลาด ('+miss+')','replayMissed()');if(!G.practice&&t.pre!=null)h+=BTN('#38bdf8','📝 ทำแบบทดสอบหลังเล่น','startPost()');return h}
+function sumExtra(){const miss=G.res.filter(r=>r.r<1).length,o=getBest()[S.diff],t=getTest();let h=`<section class='px p-3 mb-5 text-sm text-center' style='background:var(--card);--b:#F59E0B'>${G.practice?'โหมดฝึกซ้ำ (ไม่บันทึกสถิติ)':G.newBest?'🏆 สถิติใหม่! '+G.score+' คะแนน':'🏆 สถิติสูงสุดของระดับนี้: '+(o?o.score:0)+' คะแนน (รอด '+(o?o.pct:0)+'%)'}</section>`;h+=BTN('var(--grn)','📤 แชร์ผล','shareResult()');if(miss)h+=BTN('var(--amb)','🔁 ฝึกเฉพาะเคสที่พลาด ('+miss+')','replayMissed()');if(!G.practice&&t.pre!=null)h+=BTN('#38bdf8','📝 ทำแบบทดสอบหลังเล่น','startPost()');if(booth())h+=BTN('#475569','👤 ผู้เล่นคนใหม่','newPlayer()','text-white');return h}
 function replayMissed(){const list=G.res.filter(r=>r.r<1).map(r=>r.x);G={list,i:0,vit:100,risk:0,score:0,res:[],used:0,practice:true};initCase();go('gameplay');startTimer()}
 function showShare(text,copied){showOv(`<h2 class='pf text-xs mb-3' style='color:var(--grn)'>${copied?'คัดลอกข้อความแล้ว':'คัดลอกข้อความนี้ไปแชร์'}</h2><textarea readonly onfocus='this.select()' class='w-full p-2 text-sm mb-4' style='background:#0b1220;color:#e2e8f0;height:110px'>${text}</textarea>`+BTN('var(--amb)','ปิด','closeOv()'),'#10B981')}
-async function shareResult(){const text=`ฉันรอดชีวิต ${G.pct}% ใน CrisisCare 2D (ระดับ${DIFF[S.diff][0]}) ได้ ${G.score} คะแนน มาท้าดูไหม? ${location.href.split('#')[0]}`;try{if(navigator.share){await navigator.share({text});return}await navigator.clipboard.writeText(text);showShare(text,1)}catch(e){if(e&&e.name==='AbortError')return;showShare(text,0)}}
+async function shareResult(){const text=`ฉันรอดชีวิต ${G.pct}% ใน CrisisCare 2D (ระดับ${DIFF[S.diff][0]}) ได้ ${G.score} คะแนน มาท้าดูไหม? ${location.origin+location.pathname}`;try{if(navigator.share){await navigator.share({text});return}await navigator.clipboard.writeText(text);showShare(text,1)}catch(e){if(e&&e.name==='AbortError')return;showShare(text,0)}}
 const pad=n=>String(Math.max(n,0)).padStart(2,'0');
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const cap=(a,b,v)=>Math.max(a,Math.min(b,v));
 function bar(v,c){let h='';for(let i=0;i<10;i++)h+=`<i style='flex:1;height:12px;background:${i<Math.ceil(v/10)?c:'#0b1220'}'></i>`;return h}
 function setBars(){$('vt').textContent=G.vit+'%';$('rt').textContent=G.risk+'%';$('vb').innerHTML=bar(G.vit,'#10B981');$('rb').innerHTML=bar(G.risk,'#f97316')}
-function gpView(){const x=G.list[G.i],L=LV[x.lv],ol='outline:2px solid #475569;padding:2px';
-return `<section class='px p-3 mt-4 mb-6' style='background:var(--card)'><div class='flex justify-between items-center mb-3'><span class='font-bold text-sm truncate'>${L.n}</span><span class='pf text-[9px] flex-none ml-2' style='color:var(--amb)'>เคสที่ ${G.i+1}/${G.list.length}</span></div>
-<div class='flex items-center gap-3'><div id='clk' class='px pf text-lg px-2 py-2 flex-none' style='background:#450a0a;color:var(--red);--b:var(--red)'>${pad(G.t)}</div><div class='flex-1 min-w-0 space-y-1'><div class='text-[11px] flex justify-between'><span>❤ สัญญาณชีพ</span><span id='vt'>${G.vit}%</span></div><div id='vb' class='flex gap-[3px]' style='${ol}'>${bar(G.vit,'#10B981')}</div><div class='text-[11px] flex justify-between pt-1'><span>⚠ ความเสี่ยงภาวะแทรกซ้อน</span><span id='rt'>${G.risk}%</span></div><div id='rb' class='flex gap-[3px]' style='${ol}'>${bar(G.risk,'#f97316')}</div></div></div></section>
-<div class='px mb-6' style='--b:#020617'>${PixelArtScene({sceneType:SC[x.lv]})}</div>
-<section class='px p-3 mb-6 flex gap-3 items-center' style='background:var(--card);--b:var(--red)'><div class='px flex-none' style='width:96px;--b:#0D9488'>${PixelArtScene({sceneType:'nurse_avatar'})}</div><div><div class='pf text-[8px] mb-1' style='color:#5eead4'>อาการผู้ป่วย</div><div class='font-semibold text-sm leading-snug'>${x.c.s}</div></div></section>
+function hud(mb){const x=G.list[G.i],L=LV[x.lv],ol='outline:2px solid #475569;padding:2px',tut=untimed(),st=G.story;
+return `<section class='px p-3 mt-4 ${mb}' style='background:var(--card)'><div class='flex justify-between items-center gap-2 mb-3'><button data-quit type='button' aria-label='ออกจากภารกิจ' class='flex-none text-slate-400 text-lg leading-none' style='width:40px;height:40px;margin:-12px -6px -12px -10px'>✕</button><span class='font-bold text-sm truncate flex-1 min-w-0'>${st?'🩹 '+st.hero.name:G.title||L.n}</span>${st?`<div class='flex-1 flex gap-[2px]' title='การฟื้นตัว' style='${ol};max-width:120px'>${bar(G.rec,'#38bdf8').replace(/height:12px/g,'height:8px')}</div>`:''}<span class='font-bold text-[12px] flex-none' style='color:var(--amb)'>${st?'ตอน':'เคสที่'} ${G.i+1}/${G.list.length}</span></div>
+<div class='flex items-center gap-3'><div id='clk' class='px ${tut?'':'pf'} text-lg px-2 py-2 flex-none' style='background:${tut?'#064e3b':'#450a0a'};color:${tut?'#6ee7b7':'var(--red)'};--b:${tut?'var(--grn)':'var(--red)'}'>${tut?'ฝึก':pad(G.t)}</div><div class='flex-1 min-w-0 space-y-1'><div class='text-[12px] flex justify-between'><span>❤ สัญญาณชีพ</span><span id='vt'>${G.vit}%</span></div><div id='vb' class='flex gap-[3px]' style='${ol}'>${bar(G.vit,'#10B981')}</div><div class='text-[12px] flex justify-between pt-1'><span>⚠ ความเสี่ยงภาวะแทรกซ้อน</span><span id='rt'>${G.risk}%</span></div><div id='rb' class='flex gap-[3px]' style='${ol}'>${bar(G.risk,'#f97316')}</div></div></div></section>`}
+function gpView(){if(isDrag())return dragView();if(isMG())return mgView();const x=G.list[G.i];
+return hud('mb-6')+`<div class='px mb-6' style='--b:#020617'>${PixelArtScene({sceneType:SC[x.lv]})}</div>
+<section class='px p-3 mb-6 flex gap-3 items-center' style='background:var(--card);--b:var(--red)'><div class='px flex-none' style='width:96px;--b:#0D9488'>${PixelArtScene({sceneType:'nurse_avatar'})}</div><div><div class='font-bold text-[12px] mb-1' style='color:#5eead4'>อาการผู้ป่วย</div><div class='font-semibold text-sm leading-snug'>${x.c.s}</div></div></section>
 <div class='space-y-4'>${G.opts.map((o,i)=>`<button data-o='${i}' class='px pbtn p-3 text-left flex gap-3 items-center' style='background:#334155;color:#e2e8f0;width:calc(100% - 8px)'><span class='pf text-[11px] flex-none' style='background:var(--amb);color:#020617;padding:8px 9px'>${'ABC'[i]}</span><span class='text-sm'>${o[0]}</span></button>`).join('')}</div><div id='mod'></div>`}
-function gbind(){menuBind();if(S.screen!=='gameplay')return;document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(!G.lock)answer(+b.dataset.o)})}
-function initCase(){G.opts=shuf(G.list[G.i].c.o);G.t=DIFF[S.diff][2];G.tries=0;G.lock=false}
-function startGame(l){const order=[l,...[0,1,2].filter(v=>v!=l)],list=[];order.forEach(v=>CASES[v].forEach(c=>list.push({lv:v,c})));G={list:list.slice(0,DIFF[S.diff][1]),i:0,vit:100,risk:0,score:0,res:[],used:0};initCase();go('gameplay',{level:l});startTimer()}
-function startTimer(){clearInterval(S.tm);S.tm=setInterval(()=>{G.t--;G.used++;const c=$('clk');if(!c){clearInterval(S.tm);return}c.textContent=pad(G.t);c.classList.toggle('blinkp',G.t<=5);if(G.t<=0){clearInterval(S.tm);answer(-1)}},1000)}
+function gbind(){menuBind();if(S.screen!=='gameplay')return;if(isDrag()){bindDrag();return}if(isMG()){if(!G.lock)mountMG();return}document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(!G.lock)answer(+b.dataset.o)})}
+function initCase(){const x=G.list[G.i];G.t=caseTime(x);G.tries=0;G.lock=false;G.paused=false;G.t0=Date.now();if(x.c.kind==='drag')initDrag();else if(!isMG())G.opts=shuf(x.c.o)}
+function startGame(l){const st=S.story&&storyById(S.story);let list=[];
+ // โหมดเนื้อเรื่อง: ตัวละครเดียวทั้งด่าน เล่นตามตอนที่เรื่องกำหนด
+ if(st&&st.lv===l)list=st.chapters.map(ch=>{const c=caseById(ch.id);return playable(c)?{lv:l,ch,c:{...c,who:st.hero.name,s:ch.s||c.s}}:null}).filter(Boolean);
+ if(!list.length){const order=[l,...[0,1,2].filter(v=>v!=l)];order.forEach(v=>CASES[v].forEach(c=>{if(playable(c))list.push({lv:v,c})}));
+  // เคสฝึกแบบสอนในตัวมาก่อนเสมอ ในครั้งแรกที่เล่น และในระดับง่าย
+  if(!seen('drag')||S.diff==='easy'){const j=list.findIndex(v=>v.c.kind==='drag');if(j>0)list.unshift(...list.splice(j,1))}
+  list=list.slice(0,DIFF[S.diff][1])}
+ const story=list[0]&&list[0].ch?st:null;
+ G={list,i:0,vit:100,risk:0,score:0,res:[],used:0,story,rec:story?10:0,t0run:Date.now()};initCase();go('gameplay',{level:l});startTimer()}
+function startTimer(){clearInterval(S.tm);if(untimed())return;S.tm=setInterval(()=>{if(G.paused||document.hidden)return;G.t--;G.used++;const c=$('clk');if(!c){clearInterval(S.tm);return}c.textContent=pad(G.t);c.classList.toggle('blinkp',G.t<=5);if(G.t<=0){clearInterval(S.tm);answer(-1)}},1000)}
 function modal(h,b){$('mod').innerHTML=`<div class='fixed inset-0 z-50 flex items-end justify-center p-3' style='background:#000b'><div class='px p-4 max-h-full overflow-y-auto' style='background:var(--card);width:calc(100% - 8px);max-width:420px;--b:${b}'>${h}</div></div>`}
-function answer(i){G.lock=true;clearInterval(S.tm);const x=G.list[G.i],o=i<0?null:G.opts[i],pen=[12,16,20][[3,6,9].indexOf(G.list.length)];
+function answer(i){G.lock=true;clearInterval(S.tm);const x=G.list[G.i],o=i<0||!G.opts?null:G.opts[i],pen=penFor(),oi=o&&x.c.o?x.c.o.indexOf(o):-1;
 if(o&&o[1]){const first=!G.tries,pts=first?100+G.t*5:50;G.score+=pts;G.vit=cap(0,100,G.vit+5);G.risk=cap(0,100,G.risk-10);setBars();G.res.push({x,r:first?1:.5});
-modal(`<h2 class='pf text-xs mb-3 leading-relaxed' style='color:var(--grn)'>ถูกต้อง! +${pts}</h2><div class='p-3 mb-4 text-sm' style='background:#064e3b;border:2px solid var(--grn)'><b>เกร็ดความรู้:</b> ${x.c.tip}</div><button class='px pbtn w-full py-3 text-slate-900' style='background:var(--grn);width:calc(100% - 8px)' onclick='nextCase()'>เคสถัดไป ▶</button>`,'#10B981')}
-else{G.tries++;G.vit=cap(0,100,G.vit-pen);G.risk=cap(0,100,G.risk+20);setBars();const why=o?o[2]:'หมดเวลา! ผู้ป่วยไม่ได้รับการช่วยเหลือทันที อาการทรุดลงอย่างรวดเร็ว ในภาวะฉุกเฉินทุกวินาทีมีค่า';
+em('case_done',{story:sid(),case:x.c.id,kind:x.c.kind||'mc',stars:first?3:1,mistakes:G.tries,ms:Date.now()-G.t0,acc:null});
+modal(`<h2 class='pf text-xs mb-3 leading-relaxed' style='color:var(--grn)'>ถูกต้อง! +${pts}</h2><div class='p-3 mb-4 text-sm' style='background:#064e3b;border:2px solid var(--grn)'><b>เกร็ดความรู้:</b> ${x.c.tip}</div><button class='px pbtn w-full py-3 text-slate-900' style='background:var(--grn);width:calc(100% - 8px)' onclick='nextCase()'>${nextLbl()}</button>`,'#10B981')}
+else{G.tries++;G.vit=cap(0,100,G.vit-pen);G.risk=cap(0,100,G.risk+20);setBars();em('mistake',{story:sid(),case:x.c.id,type:o?'mc':'timeout',key:o?oi:null});const why=o?o[2]:'หมดเวลา! ผู้ป่วยไม่ได้รับการช่วยเหลือทันที อาการทรุดลงอย่างรวดเร็ว ในภาวะฉุกเฉินทุกวินาทีมีค่า';
 modal(`<h2 class='pf text-xs mb-3 leading-relaxed text-center' style='color:var(--red)'>การปฐมพยาบาลไม่ถูกต้อง</h2><div class='p-3 mb-3 text-sm' style='background:#4c0519;border:2px solid var(--red)'><b style='color:#fda4af'>⚠ ความเสี่ยงทางการแพทย์</b><br>${why}</div><div class='p-3 mb-4 text-sm' style='background:#064e3b;border:2px solid var(--grn)'><b style='color:#6ee7b7'>✔ ขั้นตอนที่ถูกต้อง</b><ol class='list-decimal pl-5 mt-1 space-y-1'>${x.c.st.map(t=>`<li>${t}</li>`).join('')}</ol><div class='mt-2 text-xs'>สายด่วนการแพทย์ฉุกเฉิน <b>1669</b></div></div><div class='grid grid-cols-2 gap-3'><button class='px pbtn py-3 text-sm text-slate-900' style='background:var(--amb)' onclick='retry()'>ลองใหม่อีกครั้ง</button><button class='px pbtn py-3 text-sm text-white' style='background:#475569' onclick='skipCase()'>เคสถัดไป</button></div>`,'#E11D48')}}
-function retry(){$('mod').innerHTML='';G.t=DIFF[S.diff][2];G.lock=false;const c=$('clk');c.textContent=pad(G.t);c.classList.remove('blinkp');startTimer()}
-function skipCase(){G.res.push({x:G.list[G.i],r:0});nextCase()}
-function nextCase(){G.i++;if(G.i>=G.list.length){clearInterval(S.tm);finishGame();go('summary');return}initCase();render();startTimer()}
+function retry(){$('mod').innerHTML='';const x=G.list[G.i];G.t=caseTime(x);G.lock=false;G.paused=false;if(x.c.kind==='drag'){initDrag();render()}else if(isMG())render();else{const c=$('clk');c.textContent=pad(G.t);c.classList.remove('blinkp')}startTimer()}
+function skipCase(){const x=G.list[G.i];G.res.push({x,r:0});em('case_done',{story:sid(),case:x.c.id,kind:x.c.kind||'mc',stars:0,mistakes:G.tries,ms:Date.now()-G.t0,acc:null,skipped:true});nextCase()}
+function nextCase(){const n=G.list.length;G.i++;if(G.story)G.rec=G.i>=n?100:Math.round(10+90*G.i/n);
+ if(G.i>=n){clearInterval(S.tm);finishGame();if(!G.practice)em('run_done',{story:sid(),stars:runStars(),ms:Date.now()-(G.t0run||Date.now()),pct:G.pct});go('summary');return}
+ // ล็อกก่อน render: มินิเกมจะเริ่ม (เช่นเสียงจังหวะ CPR) หลังปิดการ์ดเรื่องเล่า
+ initCase();const ch=G.story&&G.list[G.i].ch,br=!!(ch&&ch.bridge);if(br){G.lock=true;G.paused=true}render();if(br)showBridge();startTimer()}
 function sumView(){const n=G.list.length,pct=Math.round(G.res.reduce((a,r)=>a+r.r,0)/n*100),col=pct>=70?'#10B981':pct>=40?'#F59E0B':'#E11D48';let sg='';for(let i=0;i<20;i++)sg+=`<i style='flex:1;height:26px;background:${i<Math.round(pct/5)?col:'#0b1220'}'></i>`;
-return `<section class='px p-4 mt-4 mb-6 text-center' style='background:var(--card)'><p class='pf text-[10px] mb-3' style='color:var(--grn)'>MISSION COMPLETE</p><h2 class='font-bold mb-3'>สรุปผลการรักษา</h2><div class='pf text-3xl mb-2' style='color:${col}'>${pct}%</div><div class='text-xs text-slate-400 mb-3'>อัตราการรอดชีวิต</div><div class='flex gap-[3px] mb-4' style='outline:3px solid #475569;padding:3px'>${sg}</div><div class='flex justify-around text-sm'><div>⏱ ${Math.floor(G.used/60)} นาที ${G.used%60} วิ</div><div>⭐ ${G.score} คะแนน</div></div></section>`+G.res.map((r,j)=>`<section class='px p-3 mb-5 flex gap-3 text-sm' style='background:var(--card);--b:${r.r==1?'#10B981':r.r?'#F59E0B':'#E11D48'}'><div class='pf flex-none text-xs' style='color:${r.r==1?'#10B981':r.r?'#F59E0B':'#E11D48'}'>${r.r==1?'✔':r.r?'~':'✘'}</div><div><div class='font-bold'>เคสที่ ${j+1} · ${LV[r.x.lv].n}</div><div class='text-slate-300 mt-1'>${r.x.c.tip}</div></div></section>`).join('')+`${sumExtra()}<button data-m class='px pbtn w-full mt-2 py-3 text-white' style='background:var(--red);width:calc(100% - 8px)'>กลับสู่หน้าเมนูหลัก</button>`}
-const DIFF={easy:['ง่าย',3,20,'#10B981'],med:['ปานกลาง',6,15,'#F59E0B'],hard:['ยาก',9,10,'#E11D48']};
+return epiView()+`<section class='px p-4 mt-4 mb-6 text-center' style='background:var(--card)'><p class='pf text-[10px] mb-3' style='color:var(--grn)'>MISSION COMPLETE</p><h2 class='font-bold mb-3'>สรุปผลการรักษา</h2><div class='pf text-3xl mb-2' style='color:${col}'>${pct}%</div><div class='text-xs text-slate-400 mb-3'>อัตราการรอดชีวิต</div><div class='flex gap-[3px] mb-4' style='outline:3px solid #475569;padding:3px'>${sg}</div><div class='flex justify-around text-sm'><div>⏱ ${Math.floor(G.used/60)} นาที ${G.used%60} วิ</div><div>⭐ ${G.score} คะแนน</div></div></section>`+G.res.map((r,j)=>`<section class='px p-3 mb-5 flex gap-3 text-sm' style='background:var(--card);--b:${r.r==1?'#10B981':r.r?'#F59E0B':'#E11D48'}'><div class='pf flex-none text-xs' style='color:${r.r==1?'#10B981':r.r?'#F59E0B':'#E11D48'}'>${r.r==1?'✔':r.r?'~':'✘'}</div><div><div class='font-bold'>${G.story?'ตอนที่ '+(j+1):'เคสที่ '+(j+1)+' · '+LV[r.x.lv].n}</div><div class='text-slate-300 mt-1'>${r.x.c.tip}</div></div></section>`).join('')+`${sumExtra()}<button data-m class='px pbtn w-full mt-2 py-3 text-white' style='background:var(--red);width:calc(100% - 8px)'>กลับสู่หน้าเมนูหลัก</button>`}
+// [ชื่อ, จำนวนเคส, วินาทีเคสเลือกคำตอบ, สี, วินาทีเคสลากของ]
+const DIFF={easy:['ง่าย',3,20,'#10B981',35],med:['ปานกลาง',6,15,'#F59E0B',28],hard:['ยาก',9,10,'#E11D48',20]};
 const LV=[
 {n:'แผ่นดินไหวและอาคารถล่ม',en:'EARTHQUAKE',a:'quake',bg:'#3b2f2f'},
 {n:'น้ำท่วมฉับพลันและสึนามิ',en:'FLOOD & TSUNAMI',a:'flood',bg:'#12344d'},
 {n:'ไฟป่าและอัคคีภัย',en:'WILDFIRE',a:'fire',bg:'#4a2410'}];
 
+/* ---- Drag & Treat + เคสแรกแบบสอนในตัว (GDD v2.0 หัวข้อ 5) ---- */
+// ไอคอนของในกระเป๋า 12x12 (ใช้สีจาก PAL) — เปลี่ยนเป็นภาพจาก PixelLab ทีหลังได้
+const ITEMS={
+gloves:{n:'ถุงมือ',a:['............','...c.c.c....','..cbcbcbc...','..cbcbcbc.c.','..cbbbbbbcbc','..cbbbbbbbbc','..cbbbbbbbc.','..cbbbbbbc..','...cbbbbbc..','...cwwwwwc..','...cwwwwwc..','...ccccccc..']},
+gauze:{n:'ผ้าก๊อซ',a:['............','....gggg....','...gwwwwg...','..gwwwwwwg..','..gwwddwwg..','..gwwddwwg..','..gwwwwwwg..','...gwwwwgwww','....ggggwwww','........gggg','............','............']},
+blanket:{n:'ผ้าห่ม',a:['............','............','.kkkkkkkkkk.','.kggggggggk.','.kddddddddk.','.kggggggggk.','.kwwwwwwwwk.','.kggggggggk.','.kddddddddk.','.kggggggggk.','.kkkkkkkkkk.','............']},
+pliers:{n:'คีม',a:['............','.kk.........','.kgk........','..kgk.......','...kgk.kk...','....kgkgk...','.....kgk....','....kgkgk...','...krk.krk..','..krk...krk.','.krk.....krk','.kk.......kk']},
+water:{n:'น้ำดื่ม',a:['....cccc....','....cccc....','.....cc.....','....cbbc....','...cbwbbc...','...cbwbbc...','...cwwwwc...','...cwwwwc...','...cbwbbc...','...cbwbbc...','...cbbbbc...','....cccc....']},
+alcohol:{n:'แอลกอฮอล์',a:['....oooo....','....oooo....','...gwwwwg...','..gwwwwwwg..','..gwwwwwwg..','..gyyyyyyg..','..gykkkkyg..','..gyyyyyyg..','..gykkyyyg..','..gwwwwwwg..','..gwwwwwwg..','...gggggg...']}};
+const HAND=['...kk....','..kwwk...','..kwwk...','..kwwkkk.','..kwwwwwk','.kkwwwwwk','kwkwwwwwk','kwwwwwwwk','.kwwwwwwk','..kwwwwk.','...kkkk..'];
+// ภาพผู้ป่วยระยะใกล้ 48x32 ต่อเคส: CU[art](R,P,s) s={t,vit,done,placed,pressing,fx}
+const CU={bleed(R,P,s){const t=s.t,has=k=>s.done.includes(k),gl=has('gloves'),stop=has('gauze'),gz=stop||s.placed,fx=s.fx,v=s.vit,
+ face=v>=70?'#E8B48A':v>=40?'#D6C3B0':'#BFB5AE',shut=v<40||fx==='alcohol',inh=(t>>3)%2,hc=gl?'#38bdf8':'#fcd9b6';
+ R(0,0,48,32,'#57534e');R(0,0,48,8,'#44403c');R(0,8,48,1,'#78716c');
+ [[1,2,6,3],[10,4,4,2],[19,1,7,3],[33,3,5,2],[41,1,6,4]].forEach(([x,y,w,h])=>{R(x,y,w,h,'#78716c');R(x,y,w,1,'#a8a29e')});
+ [[3,26],[24,30],[38,25],[44,29],[33,27],[27,24]].forEach(([x,y])=>R(x,y,2,1,'#44403c'));R(2,22,45,1,'#292524');
+ // ขา กางเกง รองเท้า
+ R(25,14,10,8,'#475569');R(35,16,9,6,'#475569');R(25,20,19,2,'#334155');R(24,14,1,8,'#1e293b');R(44,12,3,10,'#1e293b');R(44,12,3,1,'#334155');
+ // แผล (สีแดงไม่กี่พิกเซลตาม GDD)
+ R(27,14,6,2,face);
+ if(!stop){P(28,15,'#E11D48');P(32,14,'#E11D48');P(27,14,'#9f1239');R(31,22,3,1,'#9f1239');if(!gz)P(34,15+((t>>1)%6),'#E11D48')}
+ if(fx==='pliers'){R(27,14,6,1,'#E11D48');P(26,15,'#E11D48');P(33,15,'#E11D48');R(29,22,7,1,'#9f1239')}
+ if(fx==='alcohol'){P(28,14,'#fb923c');P(31,15,'#fb923c');P(30,14,'#fde047')}
+ if(gz){R(25,12,3,3,'#f8fafc');R(33,12,3,3,'#f8fafc');R(26,14,9,2,'#f8fafc');P(25,14,'#cbd5e1');P(35,14,'#cbd5e1');P(27,15,stop?'#fecdd3':'#E11D48')}
+ // เศษปูนที่ปักอยู่ (ถูกดึงขึ้นเมื่อใช้คีม)
+ const sy=fx==='pliers'?-6:0;R(29,12+sy,3,2,'#9ca3af');R(30,10+sy,2,2,'#9ca3af');P(31,9+sy,'#d1d5db');P(30,10+sy,'#d1d5db');R(29,12+sy,1,2,'#6b7280');P(30,11+sy,'#6b7280');
+ if(fx==='pliers'){R(28,0,1,5,'#64748b');R(32,0,1,5,'#64748b');R(28,0,5,1,'#64748b')}
+ // คอ ลำตัว (อกขยับตามการหายใจ) แขน
+ R(11,16,1,3,face);R(12,14,13,8,'#f59e0b');R(12,20,13,2,'#d97706');if(inh)R(14,13,9,1,'#f59e0b');
+ R(13,19,4,2,'#d97706');R(17,19,6,2,face);R(23,18,2,3,face);
+ if(has('blanket')){R(11,12,15,10,'#334155');R(12,13,13,9,'#64748b');R(12,15,13,1,'#94a3b8');R(12,18,13,1,'#94a3b8');if(inh){R(14,11,9,1,'#334155');R(14,12,9,1,'#64748b')}}
+ // ศีรษะ: สีหน้าตามสัญญาณชีพ
+ R(3,13,8,8,'#0b1220');R(4,14,6,6,face);R(4,14,2,6,'#1e293b');R(4,19,6,1,'#1e293b');P(8,13,face);P(8,12,'#0b1220');
+ if(shut)R(6,15,2,1,'#78716c');else P(7,15,'#0b1220');P(9,16,v<40?'#6b4f6b':'#9f1239');
+ if(fx==='water'){R(12,8,2,4,'#38bdf8');R(12,7,2,1,'#0369a1');P(10,11,'#e0f2fe');P(11,9,'#f8fafc');P(9,10,'#e0f2fe')}
+ if(fx==='alcohol'){R(16,6,1,3,'#fde047');P(16,10,'#fde047')}
+ // มือผู้ช่วย (ผู้เล่น)
+ if(s.pressing){const p=(t>>1)%2;[[24,10],[32,10]].forEach(([a,b])=>{R(a,b+p,5,6,'#0b1220');R(a+1,b+1+p,3,4,hc)})}
+ else{[[8,24],[15,24]].forEach(([a,b])=>{R(a,b,5,6,'#0b1220');R(a+1,b+1,3,4,hc);if(gl)R(a+1,b+4,3,1,'#0369a1');R(a,b+5,5,3,'#0D9488');R(a,b+5,5,1,'#0f766e')})}}};
+const vib=p=>{try{const u=navigator.userActivation;if(u&&!u.hasBeenActive)return;navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const seen=k=>!!(ls.get('seen')||{})[k];
+function setSeen(k){const o=ls.get('seen')||{};o[k]=1;ls.set('seen',o)}
+const isDrag=()=>!!(G.list&&G.list[G.i]&&G.list[G.i].c.kind==='drag');
+const caseTime=x=>x.c.time||(x.c.kind==='drag'?DIFF[S.diff][4]:DIFF[S.diff][2]);
+const penFor=()=>({easy:12,med:16,hard:20})[S.diff]||12;
+// ระดับตัวช่วยของขั้นปัจจุบัน: 2 = มือสาธิต+ไฮไลต์, 1 = ไฮไลต์, 0 = ถามเฉยๆ (ไฮไลต์เมื่อนิ่งนาน), -1 = ไม่มีตัวช่วย
+const guideLv=()=>{if(!G.guided)return -1;const n=G.list[G.i].c.steps.length;return G.dr.k===0?2:G.dr.k<n-1?1:0};
+function initDrag(){const c=G.list[G.i].c;G.demo=!seen('drag');G.guided=G.demo||S.diff==='easy';
+ G.dr={k:0,done:[],placed:false,prog:0,pressing:false,fx:null,miss:0,sel:null,drag:null,late:false,tick:0,last:Date.now(),tray:shuf([...c.steps.map(s=>s.item),...Object.keys(c.decoys)])}}
+function nextCoach(){const s=G.list[G.i].c.steps[G.dr.k];if(!s)return '';if(G.dr.placed)return s.holdCoach;return G.guided?s.coach:''}
+function dragView(){const c=G.list[G.i].c;
+return hud('mb-4')+`<section class='px p-2 mb-4 flex gap-3 items-center' style='background:var(--card);--b:#0D9488'><div id='cav' class='flex-none'>${sprite(NURSE.slice(0,10),4,NP)}</div><div class='min-w-0'><div class='text-[12px] text-slate-400 leading-snug'>${c.s}</div><div id='coach' class='font-semibold text-sm leading-snug mt-1' style='color:#99f6e4;min-height:2.6em'></div></div></section>
+<div id='cuw' class='px mb-3' style='--b:#020617'><div class='w-full flex justify-center'><canvas id='cu' data-fit width='${GW}' height='${GH}' class='block' style='touch-action:none'></canvas></div></div>
+<div class='flex items-center gap-3 mb-1 px-1' style='min-height:36px'><div id='dots' class='flex gap-2 flex-none'></div><div id='hold' class='flex-1 min-w-0' style='display:none'><div id='hl' class='text-[12px] mb-1'>✋ กดค้างที่แผล</div><div id='hb' class='flex gap-[3px]' style='outline:2px solid #475569;padding:2px'></div></div></div>
+<p id='real' class='text-[12px] mb-3 px-1' style='min-height:18px;color:#fcd34d'></p>
+<div class='grid grid-cols-3 gap-2'>${G.dr.tray.map(k=>`<div data-it='${k}' class='px it p-2 flex flex-col items-center' style='background:#334155'>${sprite(ITEMS[k].a,4)}<span class='text-[12px] mt-1 leading-tight text-center'>${ITEMS[k].n}</span></div>`).join('')}</div><div id='mod'></div>`}
+function setCoach(h){const e=$('coach');if(!e)return;e.innerHTML=h;const a=$('cav');if(a){a.classList.add('bob');clearTimeout(S.cb);S.cb=setTimeout(()=>a.classList.remove('bob'),1400)}}
+function updDrag(){const d=G.dr,c=G.list[G.i].c,s=c.steps[d.k],lv=guideLv();
+ const dt=$('dots');if(dt)dt.innerHTML=c.steps.map((z,i)=>`<i style='display:inline-block;width:14px;height:14px;background:${i<d.k?'#10B981':'#0b1220'};outline:2px solid ${i===d.k?'#F59E0B':'#475569'}'></i>`).join('');
+ document.querySelectorAll('[data-it]').forEach(el=>{const k=el.dataset.it,cur=!!s&&k===s.item;el.classList.toggle('used',d.done.includes(k)||(d.placed&&cur));el.classList.toggle('glow',cur&&!d.placed&&(lv>=1||(lv===0&&d.late)));el.classList.toggle('sel',d.sel===k)});
+ const h=$('hold');if(h)h.style.display=d.placed?'':'none';const hl=$('hl');if(hl&&s)hl.textContent=s.holdLabel||'✋ กดค้างที่แผล';const hb=$('hb');if(hb&&s&&s.hold)hb.innerHTML=bar(d.prog/(s.hold*10),'#10B981');
+ const r=$('real');if(r)r.textContent=d.placed&&s&&s.real?s.real:''}
+function drawCU(){const cv=$('cu');if(!cv||!isDrag())return;const c=G.list[G.i].c,d=G.dr,s=c.steps[d.k],x=cv.getContext('2d');x.imageSmoothingEnabled=false;
+ const R=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a,b,w,h)},P=(a,b,col)=>R(a,b,1,1,col),F=(z,col)=>{R(z[0],z[1],z[2],1,col);R(z[0],z[1]+z[3]-1,z[2],1,col);R(z[0],z[1],1,z[3],col);R(z[0]+z[2]-1,z[1],1,z[3],col)},bl=(d.tick>>2)%2;
+ CU[c.art](R,P,{t:d.tick,vit:G.vit,done:d.done,placed:d.placed,pressing:d.pressing,fx:d.fx});
+ // ระหว่างลาก: กรอบทุกจุดวางกะพริบ (ไม่บอกว่าจุดไหนถูก)
+ if((d.drag&&d.drag.moved)||d.sel){if(bl)Object.keys(c.zones).forEach(k=>{if(k!=='body')F(c.zones[k],'#f8fafc')})}
+ // โหมดสอน: จุดเป้าหมายสีเหลือง, จุดกดค้างสีเขียว
+ if(s&&!d.fx&&G.guided&&d.placed)F(c.zones[s.zone],bl?'#10B981':'#6ee7b7');
+ else if(s&&!d.fx&&guideLv()>=1)F(c.zones[s.zone],bl?'#F59E0B':'#fde047')}
+function dragTick(){if(!isDrag()||!$('cu')){clearInterval(S.anim);return}const d=G.dr,s=G.list[G.i].c.steps[d.k],now=performance.now(),dt=Math.min(500,now-(d.tt||now));d.tt=now;d.tick++;if(G.lock)d.pressing=false;
+ // หลอดกดค้างนับตามเวลาจริง (ไม่ขึ้นกับความถี่ของ timer) ปล่อยก่อนเต็มหลอดจะค่อยๆ ลดลง
+ if(d.placed&&s){d.prog=d.pressing?d.prog+dt:Math.max(0,d.prog-dt/2);const hb=$('hb');if(hb)hb.innerHTML=bar(d.prog/(s.hold*10),'#10B981');if(d.prog>=s.hold*1000)stepDone()}
+ if(G.guided&&!G.lock&&!d.drag&&!d.pressing&&!d.sel&&Date.now()-d.last>(d.placed?3000:5000)){d.last=Date.now()+2500;hint()}
+ drawCU()}
+function bindDrag(){const cv=$('cu');document.querySelectorAll('[data-it]').forEach(el=>{el.onpointerdown=trayDown;el.onpointermove=trayMove;el.onpointerup=trayUp;el.onpointercancel=trayCancel});
+ cv.onpointerdown=cuDown;cv.onpointerup=cv.onpointercancel=()=>{G.dr.pressing=false};
+ setCoach(G.guided?nextCoach():`ลงมือช่วย${G.list[G.i].c.who}เลย! ลากของจากกระเป๋าไปใช้ให้ถูกลำดับ`);updDrag();drawCU();
+ clearInterval(S.anim);S.anim=setInterval(dragTick,120);
+ if(G.demo&&G.dr.k===0)setTimeout(()=>{if(isDrag()&&G.dr.k===0&&!G.dr.drag&&!G.lock)ghostDemo()},900)}
+const act=()=>{if(G.dr)G.dr.last=Date.now()};
+function gridAt(cx,cy){const cv=$('cu');if(!cv)return null;const b=cv.getBoundingClientRect();if(cx<b.left||cx>b.right||cy<b.top||cy>b.bottom)return null;return{x:(cx-b.left)/b.width*GW,y:(cy-b.top)/b.height*GH}}
+const inZone=(p,z,pad=1)=>p.x>=z[0]-pad&&p.x<z[0]+z[2]+pad&&p.y>=z[1]-pad&&p.y<z[1]+z[3]+pad;
+function trayDown(e){const el=e.currentTarget,k=el.dataset.it;if(G.lock||el.classList.contains('used'))return;e.preventDefault();act();killGhost();
+ try{el.setPointerCapture(e.pointerId)}catch(_){}
+ const fl=document.createElement('div');fl.id='fl';fl.style.cssText='position:fixed;left:0;top:0;z-index:70;pointer-events:none;transform:translate(-50%,-50%) scale(1.25);display:none';fl.innerHTML=sprite(ITEMS[k].a,4);document.body.appendChild(fl);
+ G.dr.drag={k,fl,x0:e.clientX,y0:e.clientY,moved:false}}
+function trayMove(e){const g=G.dr&&G.dr.drag;if(!g)return;if(!g.moved&&Math.hypot(e.clientX-g.x0,e.clientY-g.y0)>8){g.moved=true;g.fl.style.display='';G.dr.sel=null;updDrag()}if(g.moved){g.fl.style.left=e.clientX+'px';g.fl.style.top=e.clientY+'px'}}
+function trayUp(e){const g=G.dr&&G.dr.drag;if(!g)return;g.fl.remove();G.dr.drag=null;
+ if(!g.moved){G.dr.sel=G.dr.sel===g.k?null:g.k;setCoach(G.dr.sel?'แตะจุดบนตัวผู้ป่วยเพื่อใช้<b>'+ITEMS[g.k].n+'</b>':nextCoach());updDrag();return}
+ dropAt(g.k,e.clientX,e.clientY);updDrag()}
+function trayCancel(){const g=G.dr&&G.dr.drag;if(g){g.fl.remove();G.dr.drag=null}}
+function cuDown(e){if(G.lock)return;const d=G.dr,c=G.list[G.i].c,p=gridAt(e.clientX,e.clientY);if(!p)return;act();
+ if(d.sel){const k=d.sel;d.sel=null;dropAt(k,e.clientX,e.clientY);updDrag();return}
+ const s=c.steps[d.k];if(d.placed&&s&&inZone(p,c.zones[s.zone],1.5)){e.preventDefault();d.pressing=true;killGhost();try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}}}
+// ตัดสินผลเมื่อวางของ: นอกตัวผู้ป่วย = เด้งกลับเฉยๆ, ของหลอก/ผิดลำดับ = ผิดพลาด, ของถูกแต่วางผิดจุด = เด้งกลับพร้อมคำแนะนำ
+function dropAt(k,cx,cy){if(G.lock){bounce(k);return}const d=G.dr,c=G.list[G.i].c,s=c.steps[d.k],p=gridAt(cx,cy);
+ if(!p||!s){bounce(k);return}
+ const onBody=inZone(p,c.zones.body,0);
+ if(c.decoys[k]){if(onBody)mistake(k,c.decoys[k]);else bounce(k);return}
+ if(d.placed||k!==s.item){if(onBody)mistake(k,s.early||'ยังไม่ถึงขั้นนี้ ทำขั้นที่สำคัญกว่าก่อน');else bounce(k);return}
+ if(inZone(p,c.zones[s.zone],1.5)){place();return}
+ bounce(k);setCoach(G.guided?'เกือบแล้ว! วางให้ตรง<b>กรอบที่กะพริบ</b>':'ลองวางให้ตรงตำแหน่งอีกครั้ง')}
+function place(){const d=G.dr,s=G.list[G.i].c.steps[d.k];vib(20);if(!s.hold){stepDone();return}
+ d.placed=true;d.prog=0;act();setCoach(nextCoach());updDrag();if(G.guided)setTimeout(()=>{if(isDrag()&&G.dr.placed&&!G.dr.pressing&&!G.lock)pressGhost()},400)}
+function stepDone(){const d=G.dr,c=G.list[G.i].c,s=c.steps[d.k];d.done.push(s.item);d.placed=false;d.pressing=false;d.prog=0;d.late=false;d.k++;act();killGhost();vib(30);
+ const fin=d.k>=c.steps.length;if(fin){G.lock=true;clearInterval(S.tm)}
+ setCoach(`<span style='color:#6ee7b7'>✔ ${s.ok}</span>${!fin&&G.guided?'<br>'+nextCoach():''}`);updDrag();if(fin)setTimeout(dragDone,900)}
+function bounce(k){const el=document.querySelector(`[data-it="${k}"]`);if(!el)return;el.classList.remove('wig');void el.offsetWidth;el.classList.add('wig')}
+function card(h,b){$('mod').innerHTML=`<div class='fixed inset-0 z-50 flex items-end justify-center p-3' style='background:#0005'><div class='px p-4' style='background:var(--card);width:calc(100% - 8px);max-width:420px;--b:${b}'>${h}</div></div>`}
+function mistake(k,why){const d=G.dr,c=G.list[G.i].c;em('mistake',{story:sid(),case:c.id,type:c.decoys[k]?'decoy':'order',key:k});d.miss++;d.pressing=false;d.fx=k;G.vit=cap(0,100,G.vit-penFor());G.risk=cap(0,100,G.risk+20);setBars();G.paused=true;G.lock=true;killGhost();bounce(k);vib([70,40,70]);
+ const w=$('cuw');if(w){w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake')}
+ card(`<h2 class='text-base font-bold mb-2' style='color:#fda4af'>✗ ${ITEMS[k].n}</h2><p class='text-sm mb-4'>${why}</p><button class='px pbtn w-full py-3 text-slate-900' style='background:var(--amb);width:calc(100% - 8px)' onclick='riskOk()'>เข้าใจแล้ว เล่นต่อ ▶</button>`,'#E11D48')}
+function riskOk(){$('mod').innerHTML='';G.paused=false;G.lock=false;G.dr.fx=null;act();setCoach((G.guided?'ไม่เป็นไร ลองใหม่! ':'')+nextCoach())}
+function dragDone(){if(!isDrag())return;const x=G.list[G.i],c=x.c,m=G.dr.miss,tb=G.guided?0:G.t*5;let star,pts,r;
+ if(G.tries){star=1;pts=50;r=.5}else if(!m){star=3;pts=100+tb;r=1}else if(m===1){star=2;pts=70+tb;r=.75}else{star=1;pts=50;r=.5}
+ G.score+=pts;G.vit=cap(0,100,G.vit+5);G.risk=cap(0,100,G.risk-10);setBars();G.res.push({x,r});if(G.demo)setSeen('drag');
+ em('case_done',{story:sid(),case:c.id,kind:'drag',stars:star,mistakes:m,ms:Date.now()-G.t0,acc:null});
+ doneModal(x,star,pts)}
+// ตัวช่วยเมื่อผู้เล่นนิ่ง
+function hint(){const d=G.dr;if(d.placed)pressGhost();else if(guideLv()>=1)ghostDemo();else if(!d.late){d.late=true;updDrag();setCoach(nextCoach()+"<br><span class='text-slate-400'>ลองดูของที่กะพริบในกระเป๋า</span>")}}
+function killGhost(){const g=$('ghost');if(g)g.remove()}
+function ghostDemo(){killGhost();if(!isDrag()||G.lock||G.dr.drag)return;const c=G.list[G.i].c,s=c.steps[G.dr.k];if(!s||G.dr.placed)return;
+ const el=document.querySelector(`[data-it="${s.item}"]`),cv=$('cu');if(!el||!cv)return;
+ const a=el.getBoundingClientRect(),b=cv.getBoundingClientRect(),z=c.zones[s.zone],x1=a.left+a.width/2,y1=a.top+a.height/2,x2=b.left+(z[0]+z[2]/2)/GW*b.width,y2=b.top+(z[1]+z[3]/2)/GH*b.height;
+ const g=document.createElement('div');g.id='ghost';g.style.cssText='position:fixed;left:0;top:0;z-index:70;pointer-events:none';
+ g.innerHTML=`<div style='opacity:.75;transform:translate(-50%,-50%)'>${sprite(ITEMS[s.item].a,4)}</div><div style='position:absolute;left:-16px;top:4px'>${sprite(HAND,4)}</div>`;document.body.appendChild(g);
+ const T=(x,y)=>`translate(${x}px,${y}px)`;
+ if(!g.animate){g.style.transform=T(x2,y2);setTimeout(killGhost,1500);return}
+ g.animate([{transform:T(x1,y1),opacity:0},{transform:T(x1,y1),opacity:1,offset:.15},{transform:T(x2,y2),opacity:1,offset:.7},{transform:T(x2,y2),opacity:0}],{duration:1600,iterations:2,easing:'ease-in-out'}).onfinish=killGhost}
+function pressGhost(){killGhost();const c=G.list[G.i].c,s=c.steps[G.dr.k],cv=$('cu');if(!cv||!s)return;const b=cv.getBoundingClientRect(),z=c.zones[s.zone];
+ const g=document.createElement('div');g.id='ghost';g.className='bob';g.style.cssText=`position:fixed;left:${b.left+(z[0]+z[2]/2)/GW*b.width-16}px;top:${b.top+(z[1]+z[3]/2)/GH*b.height}px;z-index:70;pointer-events:none`;g.innerHTML=sprite(HAND,4);document.body.appendChild(g)}
+addEventListener('scroll',()=>{if($('ghost'))killGhost()},{passive:true});
+
+/* ---- มินิเกม + โหมดเนื้อเรื่อง (สัญญากับโมดูล: docs/CONTRACT.md) ---- */
+// โหมดบูธ: ?booth=1 เปิด ?booth=0 ปิด (telemetry.js จำค่าไว้ใน ls 'booth')
+const booth=()=>{const q=new URLSearchParams(location.search).get('booth');return q==='1'?true:q==='0'?false:!!ls.get('booth')};
+const isMG=()=>{const x=G.list&&G.list[G.i];return !!(x&&x.c.kind&&x.c.kind!=='drag'&&x.c.kind!=='mc'&&MINIGAMES[x.c.kind])};
+// เคสไม่จับเวลา: เคสลากของแบบสอน และมินิเกมที่ timed:false
+const untimed=()=>{const x=G.list&&G.list[G.i];if(!x)return false;if(x.c.kind==='drag')return !!G.guided;return isMG()&&!MINIGAMES[x.c.kind].timed};
+// เคสที่เล่นได้จริง (โมดูลโหลดไม่ขึ้น = ข้ามเคสนั้นไป ไม่ทำให้เกมพัง)
+function playable(c){if(!c)return false;const k=c.kind||'mc';try{if(k==='mc')return Array.isArray(c.o)&&c.o.length>0;if(k==='drag')return !!CU[c.art]&&c.steps.every(s=>ITEMS[s.item])&&Object.keys(c.decoys||{}).every(d=>ITEMS[d]);return !!MINIGAMES[k]}catch(e){return false}}
+const sid=()=>G.story?G.story.id:null;
+const nextLbl=()=>G.i+1>=G.list.length?'ดูผลสรุป ▶':G.story?'ตอนต่อไป ▶':'เคสถัดไป ▶';
+const runStars=()=>G.pct>=85?3:G.pct>=60?2:1;
+const starRow=n=>[1,2,3].map(i=>`<span style='color:${i<=n?'#F59E0B':'#334155'}'>★</span>`).join(' ');
+function doneModal(x,star,pts,note){const c=x.c,nx=G.list[G.i+1];
+ modal(`<h2 class='pf text-xs mb-3 leading-relaxed' style='color:var(--grn)'>ช่วย${c.who||'ผู้ป่วย'}ได้! +${pts}</h2><div class='text-3xl mb-3 text-center'>${starRow(star)}</div>${note?`<p class='text-sm mb-3 text-center'>${note}</p>`:''}<div class='p-3 mb-4 text-sm' style='background:#064e3b;border:2px solid var(--grn)'><b style='color:#6ee7b7'>✔ ทำแบบนี้ในชีวิตจริง</b><ol class='list-decimal pl-5 mt-1 space-y-1'>${(c.st||[]).map(t=>`<li>${t}</li>`).join('')}</ol></div>${G.guided&&G.i===0&&nx&&(nx.c.kind||'mc')==='mc'?"<p class='text-xs text-slate-400 mb-3'>เคสต่อไปเริ่มจับเวลาแล้ว ลุยเลย!</p>":''}<button class='px pbtn w-full py-3 text-slate-900' style='background:var(--grn);width:calc(100% - 8px)' onclick='nextCase()'>${nextLbl()}</button>`,'#10B981')}
+function mgView(){const c=G.list[G.i].c;
+ return hud('mb-3')+`<section class='px p-2 mb-3 flex gap-3 items-center' style='background:var(--card);--b:#0D9488'><div id='cav' class='flex-none'>${sprite(NURSE.slice(0,10),4,NP)}</div><div class='min-w-0'><div class='text-[12px] text-slate-400 leading-snug'>${c.s}</div><div id='coach' class='font-semibold text-sm leading-snug mt-1' style='color:#99f6e4;min-height:2.6em'></div></div></section><div id='mg' style='min-height:420px'></div><div id='mod'></div>`}
+function mountMG(){const x=G.list[G.i],k=x.c.kind,m=MINIGAMES[k],el=$('mg');if(!el)return;const g=G.mg={m,miss:0,fin:0},me=()=>G.mg===g;
+ const api={guided:S.diff==='easy'||!seen('mg_'+k),locked:()=>!!G.lock||!me(),coach:h=>{if(me())setCoach(h)},step:()=>{if(me())vib(15)},mistake:(t,key)=>{if(me())mgMistake(t,key)},done:o=>{if(me())mgDone(o||{})}};
+ try{m.mount(el,x.c,api)}catch(e){console.warn('minigame '+k,e);el.innerHTML=`<p class='text-sm mb-4'>โหลดมินิเกมไม่สำเร็จ</p>`+BTN('#475569','ข้ามเคสนี้','skipCase()','text-white')}}
+function unmountMG(){const g=G&&G.mg;if(!g)return;G.mg=null;try{g.m.unmount()}catch(e){console.warn('unmount',e)}}
+function mgMistake(t,k){const g=G.mg;if(!g||g.fin||G.lock)return;g.miss++;G.vit=cap(0,100,G.vit-penFor());G.risk=cap(0,100,G.risk+20);setBars();G.lock=true;G.paused=true;vib([70,40,70]);
+ em('mistake',{story:sid(),case:G.list[G.i].c.id,type:'mg',key:k==null?null:k});
+ card(`<h2 class='text-base font-bold mb-2' style='color:#fda4af'>✗ ระวัง!</h2><p class='text-sm mb-4'>${t}</p><button class='px pbtn w-full py-3 text-slate-900' style='background:var(--amb);width:calc(100% - 8px)' onclick='mgOk()'>เข้าใจแล้ว เล่นต่อ ▶</button>`,'#E11D48')}
+function mgOk(){$('mod').innerHTML='';G.lock=false;G.paused=false}
+function mgDone(o){const g=G.mg;if(!g||g.fin)return;g.fin=1;G.lock=true;clearInterval(S.tm);const x=G.list[G.i],c=x.c;
+ let star=cap(1,3,Math.round(+o.stars||1));if(G.tries)star=1;const pts=[0,50,70,100][star],r=[0,.5,.75,1][star];
+ G.score+=pts;G.vit=cap(0,100,G.vit+5);G.risk=cap(0,100,G.risk-10);setBars();G.res.push({x,r});setSeen('mg_'+c.kind);vib(30);
+ em('case_done',{story:sid(),case:c.id,kind:c.kind,stars:star,mistakes:g.miss,ms:Date.now()-G.t0,acc:o.acc!=null?o.acc:null});
+ doneModal(x,star,pts,o.note)}
+// เรื่องเล่าระหว่างตอน + หลอดการฟื้นตัว (เริ่ม 10% จบที่ หายดี 100% เสมอ ดาวมีผลแค่ระยะเวลาพักฟื้น)
+function showBridge(){const ch=G.list[G.i].ch;if(!ch||!ch.bridge)return;G.lock=true;G.paused=true;
+ modal(`<div class='font-bold text-[12px] mb-3' style='color:var(--amb)'>ตอนที่ ${G.i+1}/${G.list.length}</div><p class='text-sm mb-4 leading-relaxed'>${ch.bridge}</p><div class='text-[12px] mb-1 flex justify-between'><span>🩹 การฟื้นตัวของ${G.story.hero.name}</span><span>${G.rec}%</span></div><div class='flex gap-[3px] mb-5' style='outline:2px solid #475569;padding:2px'>${bar(G.rec,'#38bdf8')}</div>`+BTN('var(--amb)','ช่วยต่อ ▶','bridgeGo()'),'#F59E0B')}
+function bridgeGo(){$('mod').innerHTML='';G.lock=false;G.paused=false;if(isMG()&&!G.mg)mountMG();if(isDrag()){act();if(G.demo&&G.dr.k===0)setTimeout(()=>{if(isDrag()&&!G.lock&&!G.dr.drag)ghostDemo()},400)}}
+const storiesFor=l=>STORIES.filter(s=>s&&s.lv===l&&Array.isArray(s.chapters)&&s.chapters.some(ch=>playable(caseById(ch.id))));
+const storyFor=l=>storiesFor(l)[0]||null;
+// ด่านที่มีหลายเรื่อง: ให้ผู้เล่นเลือกเรื่องก่อน
+function pickLevel(l){const a=storiesFor(l);if(!a.length){S.story=null;gate(l);return}if(a.length===1){openStory(a[0].id);return}
+ showOv(`<h2 class='pf text-xs mb-4' style='color:var(--amb)'>เลือกเรื่อง</h2>`+a.map(s=>{const ic=s.incident||{};return `<button class='px pbtn p-3 mb-4 text-left block' style='background:#334155;color:#e2e8f0;width:calc(100% - 8px)' onclick="closeOv();openStory('${s.id}')"><div class='font-bold text-sm leading-snug'>📖 ${s.title}</div><div class='text-[12px] text-slate-400 mt-1'>${s.hero.name} · ${[ic.when,ic.where].filter(Boolean).join(' · ')}</div></button>`}).join('')+BTN('#475569','กลับ','closeOv()','text-white'),'#F59E0B')}
+function openStory(id){S.story=id;go('story')}
+function storyView(){const st=storyById(S.story),back=`<button data-m class='px pbtn w-full py-3 text-white' style='background:#475569;width:calc(100% - 8px)'>กลับ</button>`;if(!st)return back;
+ const ic=st.incident||{},h=st.hero||{},b0=st.chapters[0]&&st.chapters[0].bridge;
+ return `<section class='px p-3 mt-4 mb-5' style='background:var(--card);--b:var(--amb)'><div class='font-bold text-[12px] mb-2' style='color:var(--amb)'>เรื่องจากเหตุการณ์จริง</div><h2 class='font-bold leading-snug mb-1'>${st.title}</h2><div class='text-[12px] text-slate-400 mb-2'>${[ic.when,ic.where].filter(Boolean).join(' · ')}</div><p class='text-sm leading-relaxed'>${ic.fact||''}</p>${ic.src?`<a href='${ic.src}' target='_blank' rel='noopener' class='inline-block text-[12px] underline mt-2' style='color:#7dd3fc'>ที่มาของข้อมูล ↗</a>`:''}</section>
+ <div class='px mb-5' style='--b:#020617'>${PixelArtScene({sceneType:SC[st.lv]})}</div>
+ <section class='px p-3 mb-6' style='background:var(--card);--b:#38bdf8'><div class='font-bold mb-2'>${h.name||''}${h.age?' · '+h.age+' ปี':''}${h.role?' · '+h.role:''}</div><div class='text-sm space-y-2 leading-relaxed'>${(st.intro||[]).map(t=>`<p>${t}</p>`).join('')}${b0?`<p style='color:#fcd34d'>${b0}</p>`:''}</div><p class='text-[12px] text-slate-500 mt-3'>${st.tag||'ตัวละครสมมติ · สถานการณ์จำลองจากเหตุการณ์จริง'}</p></section>`
+ +BTN('var(--red)',`ช่วย${h.name||'ผู้ป่วย'} ▶`,`gate(${st.lv})`,'text-white')+back}
+function epiView(){const st=G.story;if(!st||G.practice)return '';const s=runStars(),ep=st.epilogue||{};
+ return `<section class='px p-4 mt-4 mb-6 text-center' style='background:var(--card);--b:#38bdf8'><p class='font-bold text-lg mb-3' style='color:#38bdf8'>หายดีแล้ว!</p><div class='font-bold mb-3'>🩹 ${st.hero.name}</div><div class='flex gap-[3px] mb-3' style='outline:3px solid #475569;padding:3px'>${bar(100,'#38bdf8')}</div><div class='text-3xl mb-3'>${starRow(s)}</div><p class='text-sm leading-relaxed'>${ep[s]||''}</p></section>`}
+const cprCase=()=>{for(let l=0;l<CASES.length;l++)for(const c of CASES[l])if(c.kind==='cpr'&&playable(c))return{lv:l,c};return null};
+function practiceCPR(){const x=cprCase();if(!x)return;S.story=null;G={list:[x],i:0,vit:100,risk:0,score:0,res:[],used:0,practice:true,title:'🫀 ฝึกปั๊มหัวใจ',t0run:Date.now()};initCase();go('gameplay',{level:x.lv});startTimer()}
+// ปุ่ม ✕ ระหว่างเล่น: ถามก่อนออก (ไม่ทับการ์ดอื่นที่เปิดอยู่)
+function askQuit(){const m=$('mod');if(!m||m.innerHTML)return;S.qs=[G.lock,G.paused];G.lock=true;G.paused=true;if(G.dr)G.dr.pressing=false;
+ card(`<p class='font-bold mb-4'>ออกจากภารกิจกลับเมนู? ความคืบหน้ารอบนี้จะหายไป</p><div class='grid grid-cols-2 gap-3'><button class='px pbtn py-3 text-sm text-white' style='background:var(--red);min-height:48px' onclick="go('menu')">ออก</button><button class='px pbtn py-3 text-sm text-slate-900' style='background:var(--grn);min-height:48px' onclick='quitNo()'>เล่นต่อ</button></div>`,'#475569')}
+function quitNo(){$('mod').innerHTML='';[G.lock,G.paused]=S.qs||[false,false];if(G.dr)act()}
+// โหมดบูธ (?booth=1): เครื่องเดียวหลายคน กดเพื่อเริ่มผู้เล่นใหม่ (เคสสอน + แบบทดสอบก่อนเล่นกลับมา)
+function newPlayer(){ls.set('seen',{});ls.set('tests',{});S.test={};S.skipPre=/[?&]demo=1\b/.test(location.search)?1:0;S.story=null;S.postDone=0;Q={};unmountMG();G={};em('new_player',{});go('menu')}
+function ctl(){try{const t=typeof CCT!=='undefined'?CCT:window.CCT;if(!t||!t.consentLine)return '';return typeof t.consentLine==='function'?t.consentLine():String(t.consentLine)}catch(e){return ''}}
+function quick(){const sos=!!SCREENS.sos,cpr=!!cprCase();if(!sos&&!cpr)return '';
+ return `<div class='grid ${sos&&cpr?'grid-cols-2':'grid-cols-1'} gap-3 mb-6'>${sos?`<button data-sos class='px pbtn py-3 px-2 text-sm font-bold text-white' style='background:var(--red);min-height:52px'>🆘 เหตุฉุกเฉินจริง</button>`:''}${cpr?`<button data-cpr class='px pbtn py-3 px-2 text-sm font-bold text-slate-900' style='background:#38bdf8;min-height:52px'>🫀 ฝึกปั๊มหัวใจ</button>`:''}</div>`}
+
 /* ---- State Management ---- */
 const S={screen:'menu',diff:'easy',level:null};
-function go(screen,patch={}){if(screen!=='gameplay')clearInterval(S.tm);Object.assign(S,patch,{screen});render()}
-const SCREENS={menu:vMenu,gameplay:gpView,summary:sumView,quiz:qzView};
-function render(){$('app').innerHTML=SCREENS[S.screen]();bind();gbind();window.scrollTo(0,0)}
+function go(screen,patch={}){if(screen!=='gameplay')clearInterval(S.tm);Object.assign(S,patch,{screen});
+ if(screen!=='sos'&&location.hash==='#sos')try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+ em('screen',{name:screen});render()}
+const SCREENS={menu:vMenu,gameplay:gpView,summary:sumView,quiz:qzView,story:storyView};
+function render(){clearInterval(S.anim);killGhost();const fl=$('fl');if(fl)fl.remove();unmountMG();let h;
+ try{h=(SCREENS[S.screen]||SCREENS.menu)()}catch(e){console.warn('screen '+S.screen,e);S.screen='menu';h=vMenu()}
+ $('app').innerHTML=h;bind();gbind();window.scrollTo(0,0);em('rendered',{name:S.screen})}
 
 function vMenu(){
  return `<header class="text-center pt-4 pb-5">
  <div class="px mx-auto" style="max-width:288px;--b:#0D9488">${PixelArtScene({sceneType:'nurse_avatar'})}</div>
  <h1 class="pf text-2xl mt-4 leading-snug">Crisis<span style="color:var(--red)">Care</span> <span style="color:var(--amb)">2D</span></h1>
  <svg viewBox="0 0 260 56" class="w-64 mx-auto mt-2" fill="none"><path d="${ECG}" stroke="#064e3b" stroke-width="4" stroke-linejoin="miter"/><path d="${ECG}" class="ecg" stroke="#10B981" stroke-width="4" stroke-linejoin="miter"/></svg>
- <p class='text-slate-400 text-sm mt-1'>เกมจำลองสถานการณ์ปฐมพยาบาลฉุกเฉิน</p><div class='text-xs mt-3' style='color:var(--amb)'>${bestLine()}</div><button data-help class='px pbtn mt-4 px-4 py-2 text-sm text-slate-900' style='background:var(--amb)'>❓ วิธีเล่น</button></header>
+ <p class='text-slate-400 text-sm mt-1'>เกมจำลองสถานการณ์ปฐมพยาบาลฉุกเฉิน</p><div class='text-xs mt-3' style='color:var(--amb)'>${bestLine()}</div><button data-help class='px pbtn mt-4 px-4 py-2 text-sm text-slate-900' style='background:var(--amb);min-height:48px'>❓ วิธีเล่น</button>${booth()?`<button data-np class='px pbtn mt-4 ml-3 px-4 py-2 text-sm text-white' style='background:#475569;min-height:48px'>👤 ผู้เล่นใหม่</button>`:''}</header>
+ ${quick()}
  <section class="px p-3 mb-6" style="background:var(--card)">
- <p class="pf text-[10px] mb-3 text-slate-300">เลือกความยาก</p>
+ <p class="font-bold text-sm mb-3 text-slate-300">เลือกความยาก</p>
  <div class="grid grid-cols-3 gap-3">${Object.entries(DIFF).map(([k,[l,n,t,c]])=>{const on=S.diff==k;
  return `<button data-d="${k}" class="px pbtn p-2 text-center text-sm" style="background:${on?c:'#334155'};color:${on?'#020617':'#e2e8f0'}">
- <div class="font-bold">${on?'▶ ':''}${l}</div><div class="text-[11px] ${on?'':'text-slate-400'} leading-tight mt-1">${n} เคส / ${t} วิ</div></button>`}).join('')}</div></section>
- <p class="pf text-[10px] mb-4 text-slate-300">เลือกด่านภัยพิบัติ</p>
- ${LV.map((L,i)=>`<section class="px p-3 mb-6 flex flex-wrap items-center gap-3" style="background:var(--card)">
+ <div class="font-bold">${on?'▶ ':''}${l}</div><div class="text-[12px] ${on?'':'text-slate-400'} leading-tight mt-1">${n} เคส / ${t} วิ</div></button>`}).join('')}</div></section>
+ <p class="font-bold text-sm mb-4 text-slate-300">เลือกด่านภัยพิบัติ</p>
+ ${LV.map((L,i)=>{const sts=storiesFor(i);return `<section class="px p-3 mb-6 flex flex-wrap items-center gap-3" style="background:var(--card)">
  <div class="px flex-none" style="width:calc(100% - 8px);--b:#020617">${PixelArtScene({sceneType:SC[i]})}</div>
- <div class="flex-1 min-w-0"><div class="pf text-[8px] text-slate-400">ด่าน ${i+1}</div><div class="font-bold leading-tight my-1">${L.n}</div><div class="pf text-[8px]" style="color:var(--amb)">${L.en}</div></div>
- <button data-l="${i}" class="px pbtn px-3 py-3 text-sm text-white flex-none" style="background:var(--red)">เริ่มภารกิจ</button></section>`).join('')}
- <p class="text-center text-xs text-slate-500">สายด่วนการแพทย์ฉุกเฉิน <span class="pf" style="color:var(--red)">1669</span></p>`}
+ <div class="flex-1 min-w-0"><div class="font-bold text-[12px] text-slate-400">ด่าน ${i+1}</div><div class="font-bold leading-tight my-1">${L.n}</div><div class="pf text-[8px]" style="color:var(--amb)">${L.en}</div>${sts.map(st=>`<div class="text-[12px] mt-2 leading-snug" style="color:#7dd3fc">📖 ${st.title}</div>`).join('')}</div>
+ <button data-l="${i}" class="px pbtn px-3 py-3 text-sm text-white flex-none" style="background:var(--red);min-height:48px">เริ่มภารกิจ</button></section>`}).join('')}
+ <p class="text-center text-xs text-slate-500">สายด่วนการแพทย์ฉุกเฉิน <span class="pf" style="color:var(--red)">1669</span></p>${ctl()}`}
 
 function vGameplay(){const L=LV[S.level],[dl,n,t]=DIFF[S.diff];
  return `<section class="px p-4 mt-6 text-center" style="background:var(--card)"><p class="pf text-[10px]" style="color:var(--grn)">GAMEPLAY</p>
@@ -154,9 +403,31 @@ function vSummary(){return `<section class="px p-4 mt-6 text-center" style="back
 
 function bind(){
  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{S.diff=b.dataset.d;render()});
- document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>gate(+b.dataset.l));
+ document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>pickLevel(+b.dataset.l));
  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>go('menu'));
+ document.querySelectorAll('[data-sos]').forEach(b=>b.onclick=()=>go('sos'));
+ document.querySelectorAll('[data-cpr]').forEach(b=>b.onclick=practiceCPR);
+ document.querySelectorAll('[data-np]').forEach(b=>b.onclick=newPlayer);
+ document.querySelectorAll('[data-quit]').forEach(b=>b.onclick=askQuit);
  paintScenes();
 }
-render();
-</script></body></html>
+// เริ่มเกมหลังโหลดโมดูลครบ (โมดูลไหนโหลดไม่ขึ้น เกมยังเล่นได้)
+function boot(){const p=new URLSearchParams(location.search);
+ // ?demo=1 สำหรับขึ้นเวทีพิตช์: ข้ามแบบทดสอบก่อนเล่น ระดับง่าย (มีตัวช่วย) และเปิดเรื่อง CC_CFG.pitchStory ทันที
+ if(p.has('demo')){S.skipPre=1;S.diff='easy';const pid=(window.CC_CFG||{}).pitchStory,ps=storyById(pid===undefined?'flood11a':pid);if(ps&&storiesFor(ps.lv).includes(ps)){S.story=ps.id;S.screen='story'}}
+ if(location.hash==='#sos'&&SCREENS.sos)S.screen='sos';
+ addEventListener('hashchange',()=>{if(location.hash==='#sos'&&SCREENS.sos&&S.screen!=='sos')go('sos')});
+ document.addEventListener('visibilitychange',()=>em('pause',{hidden:document.hidden}));
+ em('screen',{name:S.screen});render();
+ const sw=navigator.serviceWorker;if(!sw)return;
+ if(p.has('nosw')){sw.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});if(window.caches)caches.keys().then(ks=>ks.forEach(k=>k.startsWith('cc2d')&&caches.delete(k))).catch(()=>{});return}
+ if(location.protocol==='https:'||p.has('sw')){/* ?sw=1 ทดสอบออฟไลน์บน localhost */const reg=()=>sw.register('sw.js').catch(e=>console.warn('sw',e));document.readyState==='complete'?reg():addEventListener('load',reg)}}
+</script>
+<script src="js/config.js"></script>
+<script src="js/cases-flood.js"></script>
+<script src="js/stories.js"></script>
+<script src="js/cpr.js"></script>
+<script src="js/sos.js"></script>
+<script src="js/telemetry.js"></script>
+<script>boot()</script>
+</body></html>

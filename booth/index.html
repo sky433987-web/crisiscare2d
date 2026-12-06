@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><title>CrisisCare 2D · แดชบอร์ดบูธ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<!-- อ่าน sheetUrl และ event จากไฟล์ตั้งค่าเดียวกับเกม -->
+<script src="../js/config.js"></script>
+<!-- สร้าง QR (ถ้าโหลดไม่ได้ เช่น ออฟไลน์ จะแสดง URL ตัวใหญ่แทน) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<style>
+:root{color-scheme:dark;--bg:#0F172A;--card:#1E293B;--red:#E11D48;--grn:#10B981;--amb:#F59E0B;--teal:#0D9488;--ink:#020617;--line:#475569;--mute:#94a3b8}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:#e2e8f0;font-family:'Chakra Petch','Leelawadee UI','Thonburi','Noto Sans Thai',Tahoma,system-ui,sans-serif}
+body{overflow:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px);z-index:60}
+svg,canvas{image-rendering:pixelated;shape-rendering:crispEdges}
+.pf{font-family:'Press Start 2P','Chakra Petch',monospace;font-weight:400}
+/* ขอบพิกเซลแบบเดียวกับเกม */
+.px{--b:var(--line);box-shadow:0 -4px 0 0 var(--b),0 4px 0 0 var(--b),-4px 0 0 0 var(--b),4px 0 0 0 var(--b),0 12px 0 0 var(--ink),4px 8px 0 0 var(--ink),-4px 8px 0 0 var(--ink)}
+.card{background:var(--card);padding:18px 22px;min-width:0;min-height:0;display:flex;flex-direction:column}
+.lab{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}
+.lab .en{font-size:10px;color:var(--teal);letter-spacing:1px}
+.lab .th{font-size:22px;font-weight:700}
+.mute{color:var(--mute)}
+#app{height:100vh;padding:22px 30px 18px;display:grid;grid-template-rows:auto minmax(0,1fr) minmax(0,auto) auto;gap:26px}
+header{display:flex;align-items:center;gap:18px}
+header h1{margin:0;font-size:20px;line-height:1.2}
+header .sub{font-size:16px;color:var(--mute);margin-top:6px}
+.badge{padding:10px 14px;font-weight:700;font-size:16px;display:inline-flex;align-items:center;gap:10px}
+.dot{width:12px;height:12px;background:var(--grn);animation:bk 1s steps(2) infinite}
+@keyframes bk{50%{opacity:.2}}
+@media (prefers-reduced-motion:reduce){.dot,.pop{animation:none}}
+.row3{display:grid;grid-template-columns:1fr 1.3fr 1.4fr;gap:30px;min-height:0}
+.row3b{display:grid;grid-template-columns:1fr 1.3fr 1.4fr;gap:30px}
+.big{font-size:84px;line-height:1;color:#f8fafc;text-shadow:6px 6px 0 var(--ink)}
+.mid{font-size:44px;line-height:1;text-shadow:4px 4px 0 var(--ink)}
+.unit{font-size:20px;font-weight:700;margin-left:8px}
+.seg{display:flex;gap:3px;padding:4px;outline:4px solid var(--line);background:var(--ink)}
+.seg i{flex:1;height:26px;background:#0b1220}
+.cmp{display:grid;grid-template-columns:92px 1fr 64px;align-items:center;gap:12px;margin-top:12px;font-size:17px;font-weight:700}
+.myth{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:14px;padding:8px 0;border-bottom:3px dashed #334155}
+.myth:last-child{border-bottom:0}
+.rank{width:46px;height:46px;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--bg)}
+.myth .t{font-size:19px;font-weight:700;line-height:1.2}
+.myth .s{font-size:14px;color:var(--mute)}
+.myth .n{font-size:20px;text-align:right}
+.myth .n small{display:block;font-family:'Chakra Petch',sans-serif;font-size:13px;color:var(--mute)}
+.mbar{height:8px;margin-top:6px;background:#0b1220}
+.mbar b{display:block;height:100%;background:var(--red)}
+.qr{display:flex;gap:18px;align-items:center}
+#qr{background:#f8fafc;padding:0;flex:none}
+.url{font-size:19px;font-weight:700;line-height:1.3;word-break:break-all;color:#f8fafc}
+.case{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;font-size:16px;padding:3px 0}
+.stars{display:flex;gap:3px}
+footer{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.pop{animation:pop .5s steps(3)}@keyframes pop{50%{transform:scale(1.08)}}
+.setup{max-width:860px;margin:auto;font-size:19px;line-height:1.7}
+.setup ol{padding-left:26px;margin:10px 0 18px}
+.setup code{background:#0b1220;padding:2px 8px;color:#fde68a;font-family:Consolas,monospace;font-size:16px}
+.btn{display:inline-block;padding:14px 20px;font-weight:700;color:var(--bg);text-decoration:none;cursor:pointer;border:0;font-family:inherit;font-size:17px}
+#fs{padding:4px 10px;font-size:13px;background:#334155;color:#e2e8f0;margin-left:14px}
+</style></head>
+<body><div id="app"></div>
+<script>
+'use strict';
+// ================= ตั้งค่า =================
+const CFG = window.CC_CFG || {};
+const API = (CFG.sheetUrl || '').trim();
+const EVT = String(CFG.event || '').replace(/[^\w.:-]/g, '').slice(0, 32);
+const Q = new URLSearchParams(location.search);
+const DEMO = Q.get('demo') === '1';
+const POLL = 15;  // วินาที
+// URL เกมสำหรับ QR: ?game=... > โฟลเดอร์แม่ของหน้านี้ (บน GitHub Pages) > ค่าเริ่มต้น
+const GAME = (() => {
+  const g = Q.get('game');
+  if (g && /^https?:\/\//.test(g)) return g;
+  const local = !/^https?:$/.test(location.protocol) || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  return local ? 'https://sky433987-web.github.io/crisiscare2d/' : new URL('../', location.href).href;
+})();
+
+// ชื่อไทยของตัวหลอก (key จาก mistake type 'decoy') เพิ่มได้เรื่อยๆ ถ้าไม่มีในนี้จะแสดง key เดิม
+const MYTH = {
+  pliers: ['ดึงของที่ปักคาแผลออกเอง', 'คีม · เลือดออกมาก'],
+  water: ['ให้คนเสียเลือดมากดื่มน้ำ', 'น้ำดื่ม · เลือดออกมาก'],
+  alcohol: ['ราดแอลกอฮอล์ลงแผลเพื่อห้ามเลือด', 'แอลกอฮอล์ · เลือดออกมาก']
+};
+// ชื่อไทยสั้นของเคส (id จาก docs/CONTRACT.md)
+const CASE = {
+  q_bleed: 'เลือดออก/ของปักแผล', q_frac: 'กระดูกหัก', q_unresp: 'หมดสติ ไม่หายใจ',
+  f_recov: 'ท่านอนตะแคงพักฟื้น', f_hypo: 'ตัวเย็นเกิน', f_abr: 'แผลถลอก',
+  w_burn: 'แผลไฟไหม้', w_smoke: 'สำลักควัน', w_sdr: 'เสื้อผ้าติดไฟ'
+};
+
+// ================= ข้อมูลตัวอย่าง (?demo=1) =================
+const SAMPLE = {
+  ok: true, demo: true, event: EVT, players: 137, runs: 88, rows: 4210,
+  quiz: { pairs: 96, n: 5, pre: 2.6, post: 4.1, prePct: 52, postPct: 82 },
+  decoys: [{ key: 'pliers', n: 41 }, { key: 'alcohol', n: 33 }, { key: 'water', n: 18 }, { key: 'fl_rope', n: 9 }],
+  wrongPicks: [{ story: 'quake68a', qid: '2', pick: 1, n: 27 }, { story: 'flood11a', qid: '1', pick: 2, n: 19 }, { story: 'fire24a', qid: '3', pick: 0, n: 12 }],
+  stars: [{ case: 'q_bleed', avg: 2.4, n: 121 }, { case: 'q_unresp', avg: 2.1, n: 104 }, { case: 'f_hypo', avg: 2.7, n: 77 }, { case: 'w_smoke', avg: 2.5, n: 60 }, { case: 'q_frac', avg: 2.8, n: 58 }],
+  cpr: { acc: 78, n: 64 }
+};
+function demoTick(d) {  // ให้ตัวเลขขยับเหมือนมีคนเล่นจริง (เฉพาะโหมดตัวอย่าง)
+  const r = n => Math.random() * n | 0;
+  d.players += r(3); d.runs += r(2);
+  d.decoys[0].n += r(2); d.decoys[1].n += r(2); d.decoys[2].n += r(2);
+  d.decoys.sort((a, b) => b.n - a.n);
+  return d;
+}
+
+// ================= ตัวช่วย =================
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const PAL = { w: '#f8fafc', r: '#E11D48', y: '#F59E0B', k: '#020617', g: '#10B981', d: '#334155' };
+function sprite(rows, s, pal = PAL) {
+  const h = rows.length, w = rows[0].length; let r = '';
+  rows.forEach((row, y) => [...row].forEach((ch, x) => { if (pal[ch]) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[ch]}"/>`; }));
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w * s}" height="${h * s}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
+}
+const LOGO = ['..wwwww..', '..wrrrw..', 'wwwrrrwww', 'wrrrrrrrw', 'wrrrrrrrw', 'wrrrrrrrw', 'wwwrrrwww', '..wrrrw..', '..wwwww..'];
+const ARROW = ['...g....', '...gg...', 'gggggg..', 'ggggggg.', 'gggggg..', '...gg...', '...g....'];
+const STAR = ['...y...', '..yyy..', 'yyyyyyy', '.yyyyy.', '.yy.yy.', 'y.....y'];
+const STAR0 = STAR.map(r => r.replace(/y/g, 'd'));
+function seg(pct, color, n = 20) {
+  let h = ''; const on = Math.round((pct || 0) / 100 * n);
+  for (let i = 0; i < n; i++) h += `<i style="background:${i < on ? color : '#0b1220'}"></i>`;
+  return `<div class="seg">${h}</div>`;
+}
+const fmt1 = v => v == null ? '--' : (Math.round(v * 10) / 10).toFixed(1);
+const PICK = ['ก', 'ข', 'ค', 'ง', 'จ'];
+const bigSize = v => String(v).length >= 4 ? '64px' : '84px';
+
+// ================= ดึงข้อมูล (JSONP กันปัญหา CORS ของ Apps Script) =================
+function jsonp(url) {
+  return new Promise((res, rej) => {
+    const cb = '__cc' + Date.now() + (Math.random() * 1e6 | 0);
+    const s = document.createElement('script');
+    let fin = false;
+    const done = (err, d) => { if (fin) return; fin = true; clearTimeout(t); window[cb] = () => {}; s.remove(); err ? rej(err) : res(d); };
+    const t = setTimeout(() => done(new Error('timeout')), 12000);
+    window[cb] = d => done(null, d);
+    s.onerror = () => done(new Error('network'));
+    s.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cb + (EVT ? '&event=' + encodeURIComponent(EVT) : '') + '&_=' + Date.now();
+    document.head.appendChild(s);
+  });
+}
+
+let data = null, err = '', last = null, left = POLL, prev = {};
+async function load() {
+  try {
+    if (DEMO) data = demoTick(data || JSON.parse(JSON.stringify(SAMPLE)));
+    else {
+      const d = await jsonp(API);
+      if (!d || d.ok === false) throw new Error((d && d.err) || 'bad data');
+      data = d;
+    }
+    err = ''; last = new Date();
+  } catch (e) { err = String(e && e.message || e); }
+  left = POLL; draw();
+}
+
+// ================= วาดหน้าจอ =================
+function header() {
+  const day = new Date().toLocaleDateString('th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'long', year: 'numeric' });
+  const st = DEMO
+    ? `<span class="px badge" style="background:var(--amb);color:var(--bg);--b:#b45309">ข้อมูลตัวอย่าง · DEMO</span>`
+    : !API ? `<span class="px badge" style="background:#334155;color:#e2e8f0">ยังไม่ได้ตั้งค่า</span>`
+    : err ? `<span class="px badge" style="background:#4c0519;color:#fecdd3;--b:var(--red)">เชื่อมต่อไม่ได้ · ลองใหม่ใน <span id="cd">${left}</span> วิ</span>`
+    : !last ? `<span class="px badge" style="background:#334155;color:#e2e8f0">กำลังเชื่อมต่อ…</span>`
+    : `<span class="px badge" style="background:#052e2b;color:#a7f3d0;--b:var(--teal)"><i class="dot"></i>LIVE</span>`;
+  const up = !API && !DEMO ? '' : last ? `อัปเดต ${last.toLocaleTimeString('th-TH', { hour12: false })}${err ? '' : ` · รอบถัดไป <span id="cd">${left}</span> วิ`}` : 'กำลังโหลด…';
+  return `<header>${sprite(LOGO, 6)}<div style="flex:1"><h1 class="pf">CRISISCARE 2D</h1>
+    <div class="sub">แดชบอร์ดบูธ · ผลวันนี้ ${esc(day)}${EVT ? ' · งาน ' + esc(EVT) : ''}</div></div>
+    <div style="text-align:right">${st}<div class="sub" style="font-size:14px;margin-top:12px">${up}</div></div></header>`;
+}
+
+function view() {
+  const d = data || {}, q = d.quiz || {}, has = !!data;
+  const n = q.n || 5, pairs = q.pairs || 0;
+  const players = has ? (d.players || 0) : '--', runs = has ? (d.runs || 0) : '--';
+  const pop = k => (has && prev[k] !== undefined && prev[k] !== d[k]) ? ' pop' : '';
+  const delta = pairs && q.prePct != null ? q.postPct - q.prePct : null;
+  const dec = (d.decoys || []).slice(0, 3), mx = Math.max(1, ...dec.map(x => x.n));
+  const RANKC = ['var(--red)', 'var(--amb)', '#94a3b8'];
+  const myths = dec.length ? dec.map((x, i) => {
+    const m = MYTH[x.key] || [String(x.key).replace(/^[a-z]{1,3}_/, '').replace(/_/g, ' '), 'รหัส ' + x.key];
+    return `<div class="myth"><div class="px rank pf" style="background:${RANKC[i]};--b:var(--ink)">${i + 1}</div>
+      <div><div class="t">${esc(m[0])}</div><div class="s">${esc(m[1])}</div><div class="mbar"><b style="width:${Math.round(x.n / mx * 100)}%;background:${RANKC[i]}"></b></div></div>
+      <div class="n pf">${x.n}<small>ครั้ง</small></div></div>`;
+  }).join('') : `<p class="mute" style="font-size:18px">${has ? 'ยังไม่มีใครหยิบตัวหลอกวันนี้' : 'กำลังโหลด…'}</p>`;
+
+  const stars = (d.stars || []).slice(0, 5).map(s => {
+    let st = ''; for (let i = 1; i <= 3; i++) st += sprite(s.avg >= i - 0.25 ? STAR : STAR0, 3);
+    return `<div class="case"><span>${esc(CASE[s.case] || s.case)} <span class="mute" style="font-size:13px">(${s.n})</span></span><span class="stars">${st}<b class="pf" style="font-size:11px;margin-left:8px;align-self:center">${fmt1(s.avg)}</b></span></div>`;
+  }).join('') || `<p class="mute">ยังไม่มีข้อมูล</p>`;
+
+  const wrong = (d.wrongPicks || []).slice(0, 3).map(w =>
+    `<div class="case" style="font-size:14px"><span>${esc(w.story || '-')} · ข้อ ${/^\d+$/.test(w.qid) ? Number(w.qid) + 1 : esc(w.qid)} · ตอบ ${PICK[w.pick] || esc(w.pick)}</span><b class="pf" style="font-size:11px">${w.n}</b></div>`).join('')
+    || `<p class="mute" style="font-size:14px;margin:4px 0">ยังไม่มีข้อมูล</p>`;
+
+  return header() + `
+  <main class="row3">
+    <section class="px card">
+      <div class="lab"><span class="pf en">PLAYERS</span><span class="th">ผู้เล่นวันนี้</span></div>
+      <div style="flex:1;display:flex;align-items:center"><span class="pf big${pop('players')}" style="font-size:${bigSize(players)}">${players}</span><span class="unit">คน</span></div>
+      <div style="border-top:3px dashed #334155;padding-top:14px">
+        <div class="lab" style="margin-bottom:8px"><span class="pf en">RUNS</span><span class="th" style="font-size:19px">เล่นจบกี่รอบ</span></div>
+        <span class="pf mid${pop('runs')}" style="color:var(--amb)">${runs}</span><span class="unit">รอบ</span>
+      </div>
+    </section>
+    <section class="px card" style="--b:var(--grn)">
+      <div class="lab"><span class="pf en">QUIZ</span><span class="th">คะแนนก่อนเล่น → หลังเล่น</span></div>
+      <div style="display:flex;align-items:center;gap:16px;margin:6px 0 4px">
+        <div><span class="pf mid" style="color:var(--amb)">${pairs ? fmt1(q.pre) : '--'}</span><span class="unit mute">/${n}</span></div>
+        ${sprite(ARROW, 5)}
+        <div><span class="pf mid" style="color:var(--grn)">${pairs ? fmt1(q.post) : '--'}</span><span class="unit mute">/${n}</span></div>
+      </div>
+      <div class="cmp"><span>ก่อนเล่น</span>${seg(pairs ? q.prePct : 0, 'var(--amb)')}<span class="pf" style="font-size:12px">${pairs ? q.prePct + '%' : '--'}</span></div>
+      <div class="cmp"><span>หลังเล่น</span>${seg(pairs ? q.postPct : 0, 'var(--grn)')}<span class="pf" style="font-size:12px">${pairs ? q.postPct + '%' : '--'}</span></div>
+      <div style="margin-top:auto;padding-top:14px;font-size:18px">
+        ${delta == null ? '<span class="mute">ยังไม่มีคนทำแบบทดสอบครบทั้งก่อนและหลัง</span>'
+          : `<b style="color:${delta >= 0 ? 'var(--grn)' : 'var(--red)'};font-size:24px">${delta >= 0 ? '▲ +' : '▼ '}${delta}%</b> ความรู้${delta >= 0 ? 'เพิ่มขึ้น' : 'ลดลง'}
+             <div class="mute" style="font-size:15px">เทียบเฉพาะ ${pairs} คนที่ทำแบบทดสอบครบทั้งก่อนและหลังเล่น</div>`}
+      </div>
+    </section>
+    <section class="px card" style="--b:var(--red)">
+      <div class="lab"><span class="pf en">MYTHS</span><span class="th">ความเชื่อผิดอันดับ 1–3</span></div>
+      <div class="mute" style="font-size:15px;margin:-4px 0 4px">ของที่ผู้เล่นหยิบผิดบ่อยที่สุดวันนี้</div>
+      ${myths}
+    </section>
+  </main>
+  <div class="row3b">
+    <section class="px card" style="--b:var(--teal)">
+      <div class="qr"><div id="qr" class="px" style="--b:#f8fafc"></div>
+        <div style="min-width:0"><div class="pf" style="font-size:13px;color:var(--teal);line-height:1.6">SCAN<br>TO PLAY</div>
+        <div style="font-size:20px;font-weight:700;margin:6px 0">สแกนเล่นเลย ฟรี</div>
+        <div class="url">${esc(GAME.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</div></div></div>
+    </section>
+    <section class="px card">
+      <div class="lab" style="margin-bottom:6px"><span class="pf en">STARS</span><span class="th" style="font-size:19px">ดาวเฉลี่ยต่อเคส</span></div>
+      ${stars}
+    </section>
+    <section class="px card">
+      <div style="display:flex;gap:22px;align-items:flex-start">
+        <div style="flex:none;width:150px"><div class="lab" style="margin-bottom:6px"><span class="pf en">CPR</span><span class="th" style="font-size:19px">ความแม่น</span></div>
+          <span class="pf mid" style="font-size:36px;color:${(d.cpr && d.cpr.acc >= 70) ? 'var(--grn)' : 'var(--amb)'}">${d.cpr && d.cpr.acc != null ? d.cpr.acc : '--'}</span><span class="unit" style="font-size:16px">%</span>
+          <div class="mute" style="font-size:13px;margin-top:6px">${d.cpr && d.cpr.n ? 'จาก ' + d.cpr.n + ' ครั้ง' : 'ยังไม่มีข้อมูล'}</div></div>
+        <div style="flex:1;min-width:0"><div class="lab" style="margin-bottom:6px"><span class="pf en">QUIZ</span><span class="th" style="font-size:17px">ข้อที่ตอบผิดบ่อย</span></div>${wrong}</div>
+      </div>
+    </section>
+  </div>
+  <footer><span>🔒 ไม่ระบุตัวตน · ไม่เก็บชื่อ · ไม่เก็บตำแหน่ง GPS · ผู้เล่นกดปิดการส่งสถิติได้ทุกเมื่อ</span><span><span class="pf" style="font-size:10px">CRISISCARE 2D</span><button id="fs" class="px btn" type="button">⛶ เต็มจอ</button></span></footer>`;
+}
+
+function setupView() {
+  return header() + `
+  <section class="px card setup" style="--b:var(--amb)">
+    <div class="lab"><span class="pf en">SETUP</span><span class="th">ยังไม่ได้เชื่อม Google Sheet</span></div>
+    <ol>
+      <li>ทำตามขั้นตอนใน <code>booth/DEPLOY.md</code> เพื่อสร้าง Sheet และ Deploy <code>booth/Code.gs</code> เป็น Web app</li>
+      <li>คัดลอก URL ที่ลงท้ายด้วย <code>/exec</code> ไปใส่ใน <code>js/config.js</code> ที่ <code>sheetUrl: '...'</code></li>
+      <li>อัปโหลดขึ้น GitHub Pages แล้วเปิดหน้านี้ใหม่ ตัวเลขจะอัปเดตทุก ${POLL} วินาที</li>
+    </ol>
+    <p class="mute" style="font-size:16px;margin:0 0 18px">ระหว่างนี้ใช้ข้อมูลตัวอย่างเพื่อซ้อมพิทช์หรือแคปหน้าจอได้</p>
+    <div><a class="px btn" style="background:var(--amb)" href="?demo=1">ดูข้อมูลตัวอย่าง ▶</a></div>
+  </section><div></div>`;
+}
+
+function drawQR() {
+  const box = $('qr'); if (!box) return;
+  const S = 140;
+  try {
+    if (typeof qrcode !== 'function') throw 0;
+    const qr = qrcode(0, 'M'); qr.addData(GAME); qr.make();
+    const n = qr.getModuleCount(), quiet = 2, k = Math.max(2, Math.floor(S / (n + quiet * 2)));
+    const cv = document.createElement('canvas'); cv.width = cv.height = (n + quiet * 2) * k;
+    const c = cv.getContext('2d'); c.fillStyle = '#f8fafc'; c.fillRect(0, 0, cv.width, cv.height); c.fillStyle = '#0F172A';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.isDark(y, x)) c.fillRect((x + quiet) * k, (y + quiet) * k, k, k);
+    cv.setAttribute('aria-label', 'QR ไปที่เกม ' + GAME); cv.style.display = 'block';
+    box.replaceChildren(cv);
+  } catch (e) {
+    box.style.cssText += `;width:${S}px;height:${S}px;display:flex;align-items:center;justify-content:center;color:#0F172A;text-align:center;font-size:14px;font-weight:700`;
+    box.innerHTML = '<span><span class="pf" style="font-size:18px">QR</span><br>สแกนไม่ได้?<br>พิมพ์ URL ด้านขวา</span>';
+  }
+}
+
+function draw() {
+  const app = $('app');
+  if (!API && !DEMO) { app.innerHTML = setupView(); return; }
+  app.innerHTML = view();
+  drawQR();
+  if (data) prev = { players: data.players, runs: data.runs };
+}
+
+// นับถอยหลังทุกวินาที (อัปเดตเฉพาะตัวเลข ไม่วาดใหม่ทั้งหน้า)
+setInterval(() => { if (left > 0) left--; const cd = $('cd'); if (cd) cd.textContent = left; if (left === 0 && (API || DEMO)) { left = POLL; load(); } }, 1000);
+
+// เต็มจอ + กันจอดับ (ถ้าเบราว์เซอร์รองรับ)
+document.addEventListener('click', e => { if (!e.target.closest || !e.target.closest('#fs')) return; try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (x) {} });
+async function wake() { try { if (navigator.wakeLock && document.visibilityState === 'visible') await navigator.wakeLock.request('screen'); } catch (e) {} }
+document.addEventListener('visibilitychange', wake);
+
+draw();
+if (API || DEMO) { load(); wake(); }
+</script>
+</body></html>
